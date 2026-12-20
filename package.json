@@ -1,0 +1,24 @@
+{
+  "name": "lingo-quest",
+  "version": "1.0.0",
+  "description": "Learn 58 languages with short lessons, day streaks and Fenn the fox.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "npx serve web",
+    "test": "node scripts/check-data.js",
+    "assets": "capacitor-assets generate",
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}
