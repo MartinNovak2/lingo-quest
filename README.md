@@ -1,6 +1,24 @@
 # Lingo Quest
 
-A game-like language-learning app: short lessons, day streaks, hearts, a 30-second speed round and a fox mascot named Fenn. It has 58 languages and 16 beginner words each. It is a dependency-free static web app (installable as a PWA) that can also be wrapped as an iOS and Android app with Capacitor.
+A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dependency-free static web app (installable as a PWA) that can also be wrapped as an iOS and Android app with Capacitor.
+
+## Features
+
+- **58 languages**, each with 16 beginner words, searchable in a language picker
+- **Lesson path** with word lessons, a boss round and three **full-sentence lessons** (tap-the-words sentence building, listening and multiple choice) for Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean and Mandarin
+- **Hearts, XP, levels, daily goal, day streaks, gems and streak freezes**, plus achievements
+- **Practice tab:** review the words you miss, a 30-second speed round and sentence practice
+- **Video calls:** start a call, share a 6-character code, and practice speaking with a friend (peer to peer, see below)
+- Works offline (except calls), no account, no ads
+
+## Video calls
+
+Calls use [PeerJS](https://peerjs.com) (WebRTC). The library is loaded from unpkg only when you open a call, pinned to an exact version with a Subresource Integrity hash. Your code is registered with the free public PeerJS signaling server, and media flows directly between the two devices. There is no TURN relay, so a call may fail on some strict networks. For production use, run your own PeerJS server and a TURN server. Calls are by invite code only, with no matching with strangers.
+
+To use calls in the native apps, add camera and microphone permissions after `npx cap add`:
+
+- **iOS:** in `ios/App/App/Info.plist` add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` with a short explanation.
+- **Android:** in `android/app/src/main/AndroidManifest.xml` add `CAMERA`, `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` permissions.
 
 ## Run it
 
@@ -30,11 +48,11 @@ Store listing text and a privacy-policy template are in `store/`. Apple and Goog
 
 ## Languages and accuracy
 
-Each language has the same 16 words (hello, thank you, water, apple, cat, dog, bread, house, sun, book, friend, moon, fish, flower, car, tea). The words were not reviewed by native speakers, so corrections are very welcome. Data lives in `web/data.js` and `web/data2.js`:
+Each language has the same 16 words (and the nine sentence languages have the same 12 sentences, in `web/data3.js`) (hello, thank you, water, apple, cat, dog, bread, house, sun, book, friend, moon, fish, flower, car, tea). The words were not reviewed by native speakers, so corrections are very welcome. Data lives in `web/data.js` and `web/data2.js`:
 
     code: ['Name', 'flag emoji', 'BCP-47 voice code', 'word1|word2|...|word16', 'optional romanization, same order']
 
-Run `npm test` to check that every language is complete. Spoken audio uses the device's built-in speech voices, so some languages may be silent on some devices.
+Run `npm install && npm test` to check that every language is complete and to play every lesson in a headless browser (jsdom). Spoken audio uses the device's built-in speech voices, so some languages may be silent on some devices.
 
 ## License
 
