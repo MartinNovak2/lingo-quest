@@ -1,8 +1,14 @@
 {
   "appId": "com.example.lingoquest",
   "appName": "Lingo Quest",
-  "webDir": "web",
+  "webDir": "dist",
   "plugins": {
-    "SplashScreen": { "backgroundColor": "#0aa59a", "launchAutoHide": true }
+    "SplashScreen": {
+      "backgroundColor": "#0aa59a",
+      "launchAutoHide": true
+    }
+  },
+  "android": {
+    "backgroundColor": "#0aa59a"
   }
 }

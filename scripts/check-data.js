@@ -1,26 +1,27 @@
-// Sanity check: every language must define all 16 words (and romanizations if it declares them).
+// Sanity check: every language must define all its words and sentences.
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['data.js', 'data2.js', 'data3.js']) {
+for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), ctx, { filename: f });
 }
-const { L, W, EN, SS } = vm.runInContext('({L, W, EN, SS})', ctx);
+const { L, W, SS } = vm.runInContext('({L, W, SS})', ctx);
 let bad = 0;
+const err = m => { console.error(m); bad++; };
 for (const [k, v] of Object.entries(L)) {
-  W.forEach((w, i) => {
-    if (!w.t[k]) { console.error(`${k}: missing word #${i} (${EN[i]})`); bad++; }
-    if (v.r && !w.r[k]) { console.error(`${k}: missing romanization #${i} (${EN[i]})`); bad++; }
+  const sentences = !!SS[0].t[k];
+  const need = sentences ? W.length : 16;           // numbers/colors exist only for sentence languages
+  for (let i = 0; i < need; i++) {
+    if (!W[i].t[k]) err(`${k}: missing word #${i} (${W[i].en})`);
+    if (v.r && !W[i].r[k]) err(`${k}: missing romanization #${i} (${W[i].en})`);
+  }
+  const words = W.slice(0, need).map(w => w.t[k]);
+  if (new Set(words).size !== words.length) err(`${k}: duplicate words in the same language`);
+  if (sentences) SS.forEach((s, i) => {
+    if (!s.t[k] || s.t[k].split(' ').some(x => !x)) err(`${k}: bad sentence #${i}`);
+    if (SS[0].r[k] !== undefined && !s.r[k]) err(`${k}: missing sentence romanization #${i}`);
   });
-  const words = W.map(w => w.t[k]);
-  if (new Set(words).size !== words.length) { console.error(`${k}: duplicate words in the same language`); bad++; }
 }
-for (const k of Object.keys(L)) {
-  if (!SS[0].t[k]) continue;
-  SS.forEach((s, i) => {
-    if (!s.t[k] || s.t[k].split(' ').some(x => !x)) { console.error(`${k}: bad sentence #${i}`); bad++; }
-    if (SS[0].r[k] !== undefined && !s.r[k]) { console.error(`${k}: missing sentence romanization #${i}`); bad++; }
-  });
-}
-console.log(`${Object.keys(L).length} languages x ${W.length} words checked, ${bad} problem(s).`);
+if (SS.length !== 24) err('expected 24 sentences, found ' + SS.length);
+console.log(`${Object.keys(L).length} languages checked (${W.length} words, ${SS.length} sentences max), ${bad} problem(s).`);
 process.exit(bad ? 1 : 0);

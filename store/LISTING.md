@@ -1,15 +1,16 @@
 # Store listing draft
 
 **Name (max 30):** Lingo Quest: Learn Languages
-**Apple subtitle (max 30):** 58 languages with Fenn the fox
-**Play short description (max 80):** Learn 58 languages with short lessons, day streaks and a friendly fox.
+**Apple subtitle (max 30):** 59 languages with Fenn the fox
+**Play short description (max 80):** Learn 59 languages with short lessons, day streaks and a friendly fox.
 **Category:** Education. **Content rating:** suitable for all ages (answer the questionnaires yourself).
 
 ## Full description
-Meet Fenn the fox and learn your first words in 58 languages, from Spanish and Japanese to Swahili and Slovenian.
+Meet Fenn the fox and learn your first words in 59 languages, from Spanish and Japanese to Swahili and Slovenian.
 
 - Short lessons with pictures, listening and typing questions
-- Full-sentence lessons: build sentences word by word (9 languages)
+- A course in sections: learn, recall, master, then full sentences, numbers and colors
+- Full-sentence lessons: build and complete sentences (9 languages); Serbian in Cyrillic and Latin
 - Video calls with friends using a private invite code
 - Daily goals, gems, streak freezes and achievements
 - Day streaks, XP, levels and hearts to keep you playing

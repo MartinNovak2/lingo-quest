@@ -4,12 +4,59 @@ A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dep
 
 ## Features
 
-- **58 languages**, each with 16 beginner words, searchable in a language picker
-- **Lesson path** with word lessons, a boss round and three **full-sentence lessons** (tap-the-words sentence building, listening and multiple choice) for Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean and Mandarin
+- **59 languages**, each with 16 beginner words, in a searchable picker. Serbian is available in **both Cyrillic and Latin script**.
+- **Course in sections**, the same structure for every language:
+  1. **Basics:** four word lessons and a checkpoint (multiple choice, listening, typing)
+  2. **Recall:** the same words again with typing, dictation and match-the-pairs, plus a checkpoint
+  3. **Mastery:** mixed lessons with fewer hints and a final boss with only 2 hearts
+  4. **Sentences** (Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean, Mandarin): 24 sentences with sentence building, listening, fill-in-the-blank and multiple choice
+  5. **Numbers and colors** (the same nine languages)
 - **Hearts, XP, levels, daily goal, day streaks, gems and streak freezes**, plus achievements
 - **Practice tab:** review the words you miss, a 30-second speed round and sentence practice
-- **Video calls:** start a call, share a 6-character code, and practice speaking with a friend (peer to peer, see below)
+- **Video calls:** start a call, share a 6-character code and practice speaking with a friend (peer to peer, see below)
 - Works offline (except calls), no account, no ads
+
+## Run it
+
+    npx serve web
+
+Progress is stored in the browser's `localStorage`.
+
+## Deploy the web app (Vercel)
+
+Import the repository in Vercel, set **Root Directory** to `web`, framework preset **Other**, and leave the build settings empty. Vercel serves the files with Brotli compression.
+
+## Build the iOS and Android apps
+
+You need Node.js 20 or newer, plus Xcode on a Mac for iOS and Android Studio for Android.
+
+    npm install
+    # edit "appId" in capacitor.config.json first: a reverse-domain id you own, e.g. com.yourname.lingoquest.
+    # It is permanent once the app is published.
+    npm run build       # minified bundle in dist/ (this is what the apps ship)
+    npx cap add ios
+    npx cap add android
+    npm run assets      # icons from ./assets
+    npm run sync        # builds, then copies dist/ into the native projects
+    npm run ios         # opens Xcode: set your team, then Product > Archive
+    npm run android     # opens Android Studio: Build > Generate Signed Bundle (.aab)
+
+Store listing text and a privacy-policy template are in `store/`. Apple and Google each require their own developer account, and Apple may reject apps that feel like a plain website, so review its current guidelines before submitting.
+
+## Older Android versions
+
+- **This project uses Capacitor 7, which supports Android 6.0 and newer (API 23).** For Android 5.1 (API 22), change the three `@capacitor/*` packages and `@capacitor/cli` in `package.json` to `^6.2.1`. Capacitor 6 targets an older Android SDK than Google Play now asks for, so raise `targetSdkVersion` in `android/variables.gradle` and test carefully. The newest Capacitor (9) needs Android 8.0.
+- The web code is compiled for Chrome 61 and newer WebViews (`npm run build`), and has fallbacks for flexbox `gap`, `aspect-ratio`, `conic-gradient`, safe-area insets and Unicode regular expressions. Only long-established emoji are used so they render on older Android versions.
+- Android System WebView updates through Google Play, so most old phones run a recent engine. A device whose WebView is older than Chrome 61 will not run the app.
+- Video calls need WebRTC, which needs Chrome 56 or newer, and camera and microphone permissions (below).
+
+## App size
+
+The web files are about 73 KB (about 32 KB compressed), and `npm run build` prints exact numbers. Most of an Android app's size is the Capacitor runtime, not these files. To keep the store build small:
+
+- Upload an **Android App Bundle (.aab)**, so Google Play delivers only what each device needs.
+- In `android/app/build.gradle`, in `buildTypes { release { ... } }`, set `minifyEnabled true` and `shrinkResources true`.
+- Keep the generated icon and splash artwork simple (the sources in `assets/` are flat colors).
 
 ## Video calls
 
@@ -20,39 +67,15 @@ To use calls in the native apps, add camera and microphone permissions after `np
 - **iOS:** in `ios/App/App/Info.plist` add `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` with a short explanation.
 - **Android:** in `android/app/src/main/AndroidManifest.xml` add `CAMERA`, `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` permissions.
 
-## Run it
-
-    npx serve web
-
-Then open the printed address. Progress (XP, streak, finished lessons) is stored in the browser's `localStorage`.
-
-## Deploy the web app (Vercel)
-
-Import the repository in Vercel, set **Root Directory** to `web`, framework preset **Other**, and leave the build settings empty.
-
-## Build the iOS and Android apps
-
-You need Node.js, plus Xcode on a Mac for iOS and Android Studio for Android. See the Capacitor docs for current version requirements.
-
-    npm install
-    # edit "appId" in capacitor.config.json first: a reverse-domain id you own, e.g. com.yourname.lingoquest.
-    # It is permanent once the app is published.
-    npx cap add ios
-    npx cap add android
-    npm run assets      # icons and splash screens from ./assets
-    npx cap sync
-    npm run ios         # opens Xcode: set your team, then Product > Archive
-    npm run android     # opens Android Studio: Build > Generate Signed Bundle (.aab)
-
-Store listing text and a privacy-policy template are in `store/`. Apple and Google each require their own developer account, and Apple may reject apps that feel like a plain website, so review its current guidelines before submitting.
-
 ## Languages and accuracy
 
-Each language has the same 16 words (and the nine sentence languages have the same 12 sentences, in `web/data3.js`) (hello, thank you, water, apple, cat, dog, bread, house, sun, book, friend, moon, fish, flower, car, tea). The words were not reviewed by native speakers, so corrections are very welcome. Data lives in `web/data.js` and `web/data2.js`:
+Each language has the same 16 words, plus 10 numbers and colors and 24 sentences for the nine sentence languages. The words were not reviewed by native speakers, so corrections are very welcome. Data lives in `web/data*.js`:
 
     code: ['Name', 'flag emoji', 'BCP-47 voice code', 'word1|word2|...|word16', 'optional romanization, same order']
 
-Run `npm install && npm test` to check that every language is complete and to play every lesson in a headless browser (jsdom). Spoken audio uses the device's built-in speech voices, so some languages may be silent on some devices.
+Serbian is written once, in Cyrillic, and the Latin script is generated by an exact letter-for-letter mapping in `web/data4.js`, so the two always match.
+
+Run `npm install && npm test` to check that every language is complete and to play lessons in a headless browser (jsdom). Spoken audio uses the device's built-in speech voices, so some languages may be silent on some devices.
 
 ## License
 

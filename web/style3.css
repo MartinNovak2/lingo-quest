@@ -1,0 +1,18 @@
+.sech{display:flex;align-items:center;background:var(--pri);color:var(--on);border-radius:16px;padding:12px 14px;margin:22px 0 12px}
+.sech .sei{font-size:1.6rem;margin-right:12px}
+.sech>div{flex:1}.sech b{display:block}.sech small{opacity:.85;font-weight:600}
+.secp{font-weight:900}
+.mt{display:flex}.mcol{flex:1}.mcol+.mcol{margin-left:10px}
+.mbtn{display:block;width:100%;padding:12px 8px;margin-bottom:10px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font-weight:800;overflow-wrap:anywhere;word-break:break-word}
+.mbtn small{display:block;color:var(--mute);font-weight:600}
+.mbtn.sel{border-color:var(--pri)}
+.mbtn.good{background:var(--good);border-color:var(--good2);color:var(--on)}
+.mbtn.good small{color:var(--on)}
+.mbtn.bad{background:var(--bad);border-color:var(--bad2);color:var(--on)}
+.big,.opt,.word{word-break:break-word}
+/* Older Android WebViews */
+.nogap .top>*+*,.nogap .lvl>*+*,.nogap .goal>*+*,.nogap .hero>*+*,.nogap .node>*+*,.nogap .mw>*+*,.nogap .fb>b>*+*,.nogap .ctl>*+*,.nogap .tabs>*+*{margin-left:10px}
+.nogap .row>*,.nogap .ans>*,.nogap .bank>*{margin:0 8px 8px 0}
+@supports not (aspect-ratio:3/4){.vid{height:55vh}.vid .pip{height:30vw;max-height:30%}}
+@supports not (background:conic-gradient(red,blue)){.ring{background:var(--gold)}}
+@supports not (padding:env(safe-area-inset-bottom)){.fb{padding-bottom:16px}.tabs{padding-bottom:6px}}
