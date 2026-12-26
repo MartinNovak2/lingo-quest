@@ -6,13 +6,13 @@ try{const a=new RegExp('\\p{M}','gu'),b=new RegExp('[^\\p{L}\\p{N}]','gu');norm=
 catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.,!?;:'"\u2019\u00bf\u00a1\u3001\u3002\uff0c\uff01\uff1f\u2026-]/g,'')}
 (()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.style.display='grid';d.style.gridTemplateColumns='1fr';if(d.scrollHeight!=3)document.documentElement.className+=' nogridgap';d.remove()})();
 let accountSession=null,authBusy=false,authInitDone=false;
-if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
+if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(window.LQSync)window.LQSync.setSession(s);if(T=='me'||T=='account')go(T)});
 let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0},Q={},C={},ip=null,T='learn';
 try{Object.assign(S,JSON.parse(localStorage.getItem('lq')||'{}'))}catch(e){}
 if(!L[S.lang])S.lang='es';
 const OLD=['a1','a2','a3','a4','a5','d1','d2','d3'];
 for(const k in S.done)S.done[k]=S.done[k].map(x=>typeof x=='number'?OLD[x]:x).filter(Boolean);
-const save=()=>{try{localStorage.setItem('lq',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('lq',JSON.stringify(S));if(window.LQSync)window.LQSync.onSave(S)}catch(e){}};
 const ios=!window.Capacitor&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
 const NS={ja:1,zh:1},TTS='speechSynthesis' in window;
 const tg=w=>w.t[S.lang],ro=w=>w.r[S.lang]||'',J=a=>a.join(NS[S.lang]?'':' ');
@@ -78,7 +78,7 @@ ${configNote}
 <div class="auth-form"><h2 style="margin-top:0">Create account</h2><label for="auth-email-up">Email</label><input id="auth-email-up" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-up">Password</label><input id="auth-pass-up" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button class="big" data-a="signup" ${authBusy?'disabled':''}>Create account</button></div>
 <div class="auth-form"><h2 style="margin-top:0">I already have an account</h2><label for="auth-email-in">Email</label><input id="auth-email-in" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-in">Password</label><input id="auth-pass-in" type="password" autocomplete="current-password" placeholder="Password"><button class="big alt" data-a="signin" ${authBusy?'disabled':''}>Sign in</button></div>
 <button class="big alt" data-a="google" ${authBusy?'disabled':''}>Continue with Google</button>
-<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. Cloud sync and guest-to-account transfer are still being built; until they are enabled, progress stays on this device.</p>`}
+<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. Progress sync starts after sign-in when online. Your local save is kept as a safety copy.</p>`}
 `;
 }
 async function authAction(kind){
