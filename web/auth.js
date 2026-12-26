@@ -21,7 +21,13 @@
       if (result.error) throw result.error;
       return result.data || [];
     },
-    claimEventReward: async function (eventId, rewardAmount) {\n      if (!client) throw new Error('Account connection is not ready.');\n      const result = await client.rpc('claim_event_reward', { p_event_id: eventId, p_reward_amount: rewardAmount });\n      if (result.error) throw result.error;\n      return result.data === true;\n    },\n    insertProgressEvents: async function (events) {
+    claimEventReward: async function (eventId, rewardAmount) {
+      if (!client) throw new Error('Account connection is not ready.');
+      const result = await client.rpc('claim_event_reward', { p_event_id: eventId, p_reward_amount: rewardAmount });
+      if (result.error) throw result.error;
+      return result.data === true;
+    },
+    insertProgressEvents: async function (events) {
       if (!client) throw new Error('Account connection is not ready.');
       if (!events || !events.length) return;
       const result = await client.from('progress_events').upsert(events, { onConflict: 'event_id', ignoreDuplicates: true });
