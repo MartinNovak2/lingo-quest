@@ -23,6 +23,7 @@ const sw = web('sw.js');
 if (!html.includes("<script src='/auth.js'></script>")) throw new Error('Auth bootstrap script is missing.');
 if (html.includes('cdn.jsdelivr.net/npm/@supabase')) throw new Error('Supabase SDK must not load during guest startup.');
 if (!css.includes('.nogap') || !app.includes("row-gap:1px")) throw new Error('Flex-gap fallback for older WebViews is missing.');
+if (!css.includes('.nogridgap') || !app.includes("gridTemplateColumns='1fr'")) throw new Error('Grid-gap fallback for older WebViews is missing.');
 if (!css.includes('@supports not (aspect-ratio:3/4)')) throw new Error('Video aspect-ratio fallback is missing.');
 if (!css.includes('@supports not (background:conic-gradient(red,blue))')) throw new Error('Progress-ring fallback is missing.');
 if (!sw.includes("if(e.request.method!='GET')return")) throw new Error('Service worker must ignore non-GET requests.');
@@ -30,4 +31,4 @@ if (!sw.includes("if(e.request.method!='GET')return")) throw new Error('Service 
 const manifest = JSON.parse(web('manifest.webmanifest'));
 if (!manifest.start_url || !manifest.scope || !manifest.icons || !manifest.icons.length) throw new Error('PWA manifest is incomplete.');
 
-console.log('Android compatibility checks passed (Chrome 61 syntax/CSS target and legacy fallbacks).');
+console.log('Phone compatibility checks passed (Chrome 61 syntax/CSS target and legacy layout fallbacks).');
