@@ -36,16 +36,14 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
 (async () => {
   const db = client([]);
   const first = boot(db, Object.assign(empty(), {xp:100,gems:50,fz:1,done:{ja:['a1']},days:['2026-12-25'],last:'2026-12-25',miss:{ja:{'3':2}},calls:1}));
-  first.sync.onSave(JSON.parse(first.w.localStorage.getItem('lq')));
-  await first.sync.sync();
+  await first.sync.onSave(JSON.parse(first.w.localStorage.getItem('lq')));
   ok(db.rows.filter(e=>e.event_type==='legacy_snapshot').length===1, 'one initial baseline is uploaded');
 
   // A committed event whose response is lost must be safe to retry.
   db.setFailAfterCommit();
   let state=JSON.parse(first.w.localStorage.getItem('lq'));
   state.xp=125; state.gems=20; state.fz=0; state.td={d:new Date().toISOString().slice(0,10),x:25};
-  first.sync.onSave(state);
-  await first.sync.sync();
+  await first.sync.onSave(state);
   await first.sync.sync();
   ok(db.rows.filter(e=>e.event_type==='xp_earned').reduce((n,e)=>n+e.payload.amount,0)===25, 'XP event retry is idempotent');
   ok(db.rows.filter(e=>e.event_type==='gems_spent').reduce((n,e)=>n+e.payload.amount,0)===30, 'gem spending is represented as a debit');
@@ -53,16 +51,14 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
 
   // A clean second device pulls the cloud state instead of uploading a second snapshot.
   const second=boot(db,empty());
-  second.sync.onSave(JSON.parse(second.w.localStorage.getItem('lq')));
-  await second.sync.sync();
+  await second.sync.onSave(JSON.parse(second.w.localStorage.getItem('lq')));
   const pulled=JSON.parse(second.w.localStorage.getItem('lq'));
   ok(pulled.xp===125 && pulled.gems===20 && pulled.fz===0, 'clean device pulls merged XP, gems and freeze balance');
   ok(db.rows.filter(e=>e.event_type==='legacy_snapshot').length===1, 'second device does not create another baseline');
 
   // Independent guest progress on another device is never silently overwritten.
   const guest=boot(db,Object.assign(empty(),{xp:40,gems:12,done:{ja:['a1']}}));
-  guest.sync.onSave(JSON.parse(guest.w.localStorage.getItem('lq')));
-  await guest.sync.sync();
+  await guest.sync.onSave(JSON.parse(guest.w.localStorage.getItem('lq')));
   const kept=JSON.parse(guest.w.localStorage.getItem('lq'));
   ok(kept.xp===40 && kept.gems===12, 'separate guest progress remains local when merge is ambiguous');
   ok(guest.sync.isPaused(), 'ambiguous guest merge pauses cloud sync');
