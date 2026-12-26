@@ -89,7 +89,13 @@ async function claimEvent(id,reward){
  if(S.eventClaims.includes(id))return toast('You already claimed this event.');
  if(accountSession&&window.LQAuth&&window.LQAuth.claimEventReward){
   try{
-   await window.LQAuth.claimEventReward(id,reward);
+   const claimed=await window.LQAuth.claimEventReward(id,reward);
+   if(!claimed){
+    if(window.LQSync)await window.LQSync.sync();
+    toast('This reward was already claimed on another device.');
+    go('events');
+    return;
+   }
    S.eventClaims.push(id);save();
    if(window.LQSync)await window.LQSync.sync();
    toast('Event reward claimed!');

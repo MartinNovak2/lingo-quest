@@ -27,6 +27,15 @@
       if (result.error) throw result.error;
       return result.data === true;
     },
+    importGuestProgress: async function (importId, payload) {
+      if (!client) throw new Error('Account connection is not ready.');
+      const result = await client.rpc('import_guest_progress', {
+        p_import_id: importId,
+        p_payload: payload
+      });
+      if (result.error) throw result.error;
+      return result.data === true;
+    },
     insertProgressEvents: async function (events) {
       if (!client) throw new Error('Account connection is not ready.');
       if (!events || !events.length) return;

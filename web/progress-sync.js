@@ -52,7 +52,10 @@
       const p=e.payload||{};
       if(e.event_type==='xp_earned')s.xp=(+s.xp||0)+(+p.amount||0);
       else if(e.event_type==='daily_xp_earned'&&e.local_date===date()){s.td=s.td||{d:date(),x:0};if(s.td.d!==date())s.td={d:date(),x:0};s.td.x+=+p.amount||0}
-      else if(e.event_type==='gems_earned')s.gems=(+s.gems||0)+(+p.amount||0);
+      else if(e.event_type==='gems_earned'){
+        s.gems=(+s.gems||0)+(+p.amount||0);
+        if(p.source==='event'&&p.event_id){s.eventClaims=s.eventClaims||[];if(s.eventClaims.indexOf(p.event_id)<0)s.eventClaims.push(p.event_id)}
+      }
       else if(e.event_type==='gems_spent')s.gems=Math.max(0,(+s.gems||0)-(+p.amount||0));
       else if(e.event_type==='freeze_earned')s.fz=Math.min(2,(+s.fz||0)+(+p.amount||0));
       else if(e.event_type==='freeze_spent')s.fz=Math.max(0,(+s.fz||0)-(+p.amount||0));
@@ -77,9 +80,20 @@
       if(!m[snapKey]&&!rows.some(e=>e.event_type==='legacy_snapshot')){
         const e=event('legacy_snapshot',snapshot(s,device));queue(m,e);m[snapKey]=e.event_id;write(m);
       }else if(!m[snapKey]&&rows.some(e=>e.event_type==='legacy_snapshot')&&hasProgress(s)){
-        paused=true;
-        console.warn('Lingo Quest sync paused: this device has separate guest progress. It was kept locally and was not merged automatically.');
-        return;
+        const importKey='guest_import:'+user;
+        const importId=m[importKey]||(m[importKey]=uid());
+        write(m);
+        try {
+          await window.LQAuth.importGuestProgress(importId,snapshot(s,device));
+        } catch (importError) {
+          // Never continue syncing against an account baseline if the one-time
+          // guest import could not be confirmed. Keep the guest state local.
+          paused=true;
+          console.warn('Lingo Quest guest import paused to protect local progress:',importError&&importError.message||importError);
+          return;
+        }
+        m[snapKey]='guest-import:'+importId;
+        write(m);
       }
       try{await flush(m)}catch(uploadError){
         // A concurrent first login can win the one-baseline index. Never retry
