@@ -1,0 +1,83 @@
+/* Lingo Quest account authentication.
+ * Uses only the public publishable key. Guest progress remains in localStorage.
+ * Cloud progress sync is intentionally gated until the reviewed DB migration is deployed.
+ */
+(function () {
+  const config = window.LQ_SUPABASE_CONFIG || {};
+  let client = null;
+  let initError = '';
+  const listeners = [];
+  const api = {
+    configured: false,
+    ready: Promise.resolve(null),
+    getSession: async function () {
+      if (!client) return null;
+      const result = await client.auth.getSession();
+      if (result.error) throw result.error;
+      return result.data.session;
+    },
+    onChange: function (fn) { listeners.push(fn); },
+    signUp: async function (email, password) {
+      if (!client) throw new Error(initError || 'Cloud sign-in is not configured yet.');
+      const result = await client.auth.signUp({ email: email, password: password });
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    signIn: async function (email, password) {
+      if (!client) throw new Error(initError || 'Cloud sign-in is not configured yet.');
+      const result = await client.auth.signInWithPassword({ email: email, password: password });
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    google: async function () {
+      if (!client) throw new Error(initError || 'Cloud sign-in is not configured yet.');
+      const result = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.href.split('#')[0] }
+      });
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    signOut: async function () {
+      if (!client) return;
+      const result = await client.auth.signOut({ scope: 'local' });
+      if (result.error) throw result.error;
+    }
+  };
+  window.LQAuth = api;
+
+  function loadSdk() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
+      script.onload = resolve;
+      script.onerror = function () { reject(new Error('Could not load the sign-in library.')); };
+      document.head.appendChild(script);
+    });
+  }
+
+  api.ready = (async function () {
+    if (!config.url || !config.publishableKey) {
+      initError = 'Add your Supabase publishable key in web/supabase-config.js to enable accounts.';
+      return null;
+    }
+    try { await loadSdk(); } catch (e) {
+      initError = e.message || 'The sign-in library could not load. Check your connection and reload.';
+      return null;
+    }
+    client = window.supabase.createClient(config.url, config.publishableKey, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    });
+    api.configured = true;
+    client.auth.onAuthStateChange(function (_event, session) {
+      listeners.slice().forEach(function (fn) {
+        try { fn(session); } catch (e) { console.error(e); }
+      });
+    });
+    return api.getSession();
+  })().catch(function (error) {
+    initError = error && error.message ? error.message : 'Could not initialize sign-in.';
+    return null;
+  });
+})();
