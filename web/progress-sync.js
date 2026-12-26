@@ -32,7 +32,7 @@
       const rows=await window.LQAuth.readProgressEvents();
       const fresh=rows.filter(e=>(m.seen||[]).indexOf(e.event_id)<0);
       if(fresh.length){applyEvents(s,fresh,m);localStorage.setItem('lq',JSON.stringify(s));write(m)}
-      m[key='baseline:'+user]=JSON.parse(JSON.stringify(s));write(m)
+      m['baseline:'+user]=JSON.parse(JSON.stringify(s));write(m)
       if(window.LQSync&&window.LQSync.onRemote)window.LQSync.onRemote(s);
     }catch(e){console.warn('Lingo Quest sync paused:',e&&e.message||e)}
     finally{busy=false}
