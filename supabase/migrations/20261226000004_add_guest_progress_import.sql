@@ -78,16 +78,20 @@ begin
      or octet_length(p_payload::text) > 100000 then
     raise exception 'Invalid guest progress import';
   end if;
-  if jsonb_typeof(p_payload->'xp_total') <> 'number'
-     or (p_payload->>'xp_total')::numeric < 0
-     or (p_payload->>'xp_total')::numeric <> trunc((p_payload->>'xp_total')::numeric)
-     or jsonb_typeof(p_payload->'gems_balance') <> 'number'
-     or (p_payload->>'gems_balance')::numeric < 0
-     or (p_payload->>'gems_balance')::numeric <> trunc((p_payload->>'gems_balance')::numeric)
-     or jsonb_typeof(p_payload->'completed_lessons') <> 'array'
-     or jsonb_array_length(p_payload->'completed_lessons') > 5000
-     or jsonb_typeof(p_payload->'activity_dates') <> 'array'
-     or jsonb_array_length(p_payload->'activity_dates') > 1000 then
+  if (case when jsonb_typeof(p_payload->'xp_total') = 'number'
+       then (p_payload->>'xp_total')::numeric >= 0
+         and (p_payload->>'xp_total')::numeric = trunc((p_payload->>'xp_total')::numeric)
+       else false end) is not true
+     or (case when jsonb_typeof(p_payload->'gems_balance') = 'number'
+       then (p_payload->>'gems_balance')::numeric >= 0
+         and (p_payload->>'gems_balance')::numeric = trunc((p_payload->>'gems_balance')::numeric)
+       else false end) is not true
+     or jsonb_typeof(p_payload->'completed_lessons') is distinct from 'array'
+     or jsonb_array_length(coalesce(p_payload->'completed_lessons','[]'::jsonb)) > 5000
+     or jsonb_typeof(p_payload->'activity_dates') is distinct from 'array'
+     or jsonb_array_length(coalesce(p_payload->'activity_dates','[]'::jsonb)) > 1000
+     or exists (select 1 from jsonb_array_elements(coalesce(p_payload->'completed_lessons','[]'::jsonb)) x where jsonb_typeof(x) <> 'string')
+     or exists (select 1 from jsonb_array_elements(coalesce(p_payload->'activity_dates','[]'::jsonb)) x where jsonb_typeof(x) <> 'string') then
     raise exception 'Guest progress data failed validation';
   end if;
 
