@@ -52,7 +52,10 @@
       const p=e.payload||{};
       if(e.event_type==='xp_earned')s.xp=(+s.xp||0)+(+p.amount||0);
       else if(e.event_type==='daily_xp_earned'&&e.local_date===date()){s.td=s.td||{d:date(),x:0};if(s.td.d!==date())s.td={d:date(),x:0};s.td.x+=+p.amount||0}
-      else if(e.event_type==='gems_earned')s.gems=(+s.gems||0)+(+p.amount||0);
+      else if(e.event_type==='gems_earned'){
+        s.gems=(+s.gems||0)+(+p.amount||0);
+        if(p.source==='event'&&p.event_id){s.eventClaims=s.eventClaims||[];if(s.eventClaims.indexOf(p.event_id)<0)s.eventClaims.push(p.event_id)}
+      }
       else if(e.event_type==='gems_spent')s.gems=Math.max(0,(+s.gems||0)-(+p.amount||0));
       else if(e.event_type==='freeze_earned')s.fz=Math.min(2,(+s.fz||0)+(+p.amount||0));
       else if(e.event_type==='freeze_spent')s.fz=Math.max(0,(+s.fz||0)-(+p.amount||0));
