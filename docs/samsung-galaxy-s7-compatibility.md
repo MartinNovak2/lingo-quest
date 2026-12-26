@@ -1,39 +1,40 @@
-# Android compatibility
+# Phone compatibility (2016 and newer)
 
-## Supported range and honest limits
+## Goal and realistic limits
 
-- **Native Android app:** Capacitor 7 requires Android API 23 or newer (Android 6.0+). Android 7 (API 24/25) and Android 8 (API 26) are within that range.
-- **Older Android WebViews:** the native bundle is transpiled to a Chrome 61 syntax target. This reduces syntax-related failures, but it does not polyfill every browser API or certify every vendor WebView.
-- **Web/PWA install:** use an updated Chrome or Android System WebView. Very old browser builds may not support all app features even if the phone itself is capable.
-- **Android 5 and older:** not supported by the current Capacitor 7 native setup. Supporting those versions would require a separate legacy native build and additional security and device testing; this project does not claim compatibility with them.
-- **Video calls:** camera, microphone, WebRTC, and secure-context requirements vary by browser and device. Lessons and local progress must remain usable when video calls are unavailable.
+Lingo Quest should work on as many phones released from 2016 onward as practical, without relying on a particular manufacturer. The app is web-first, so the lesson experience can run on Android phones and iPhones through a supported browser. Brand names are not used as compatibility rules: Samsung, Apple, Google, Xiaomi/Redmi/POCO, Huawei/Honor, OnePlus, Motorola, Sony, OPPO/Realme/Vivo, Nokia, and other manufacturers are covered by the same browser-and-capability approach.
 
-## Compatibility improvements
+No honest test can guarantee every model, carrier firmware, browser, or modified operating system. The phone's actual OS version, browser/WebView version, available memory, and permissions matter more than its brand or model year.
 
-- The native bundle targets Chrome 61 syntax.
-- CSS includes fallbacks for flexbox gap, aspect ratio, conic-gradient progress rings, and safe-area insets.
-- Guest startup does not download the Supabase SDK; it is loaded only when the Account screen is opened.
-- Guest lessons and progress remain local-first and do not require account sign-in.
-- The service worker caches the app shell for offline reopening.
+## Supported paths
 
-## Recommended setup for a Galaxy S7
+- **Android native app:** this project uses Capacitor 7, whose Android minimum is API 23 (Android 6.0). Most 2016-and-newer Android phones meet or exceed that, but a small number of models launched with older software and may not qualify for the native build.
+- **Android browser/PWA:** use the newest Chrome or Android System WebView that the phone can install. This is the preferred fallback when the native minimum is not met. Offline installation and some browser features depend on browser support.
+- **iPhone browser/PWA:** use the newest Safari/iOS version available for the device. Add to Home Screen where supported.
+- **iOS native app:** Capacitor 7 requires a supported modern iOS version (iOS 13 or newer). A 2016-era iPhone may run a newer compatible iOS release, but check its installed version before building.
+- **Very old or unsupported browser engines:** basic lessons may still render, but install prompts, offline caching, audio, sign-in, and video calls may be unavailable. No support is promised for browsers that cannot run the app's JavaScript.
 
-1. Check **Settings → About phone → Software information** to confirm the Android version.
-2. Install all available updates for Chrome and Android System WebView from Google Play, if the device offers them.
-3. For the easiest test, open the deployed web app in updated Chrome and choose **Add to Home screen**.
-4. For a native install, build the Capacitor app from the generated `dist/` bundle. Keep the Android minimum SDK at API 23 or lower (the current Capacitor 7 minimum is API 23).
-5. Keep some free storage available. Older devices may reload a browser tab when memory is low.
+## Compatibility work in this branch
 
-## Physical-device test checklist
+- Transpile the native JavaScript bundle to a Chrome 61 syntax target.
+- Keep CSS fallbacks for older flex/grid gap support, video aspect ratio, conic-gradient progress rings, and safe-area insets.
+- Do not download the Supabase sign-in SDK during guest startup; load it only when the Account screen is opened.
+- Keep lessons and progress local-first so sign-in, camera, microphone, and network availability are not prerequisites for learning.
+- Cache the app shell for offline reopening when the browser supports service workers.
+- Detect unsupported camera/video features at the point of use rather than blocking the rest of the app.
 
-- Launch as Guest while online.
-- Close and reopen the app, then confirm saved progress remains.
-- Enable airplane mode, reopen the app, and complete a lesson.
-- Open Account and confirm the account SDK loads only then.
-- Confirm a missing camera/microphone permission or unavailable WebRTC does not prevent lessons from working.
-- Test email and Google sign-in only after the Supabase providers and redirect URLs are configured.
-- Repeat on the actual device. CI and emulator checks cannot replace physical-device testing.
+## Device test checklist
+
+Test at least one real device from each available family and OS generation; emulator/CI checks are not device certification.
+
+1. Open Lingo Quest as a guest and complete a lesson.
+2. Close and reopen it; confirm progress remains.
+3. Go offline and confirm cached lessons still open (after the first online visit).
+4. Open Account; confirm the sign-in library loads only on demand.
+5. Check narrow screens, portrait/landscape, and larger text settings.
+6. Confirm unavailable camera/microphone/WebRTC only disables video calling, not lessons.
+7. Test sign-in only after the Supabase email/Google providers and redirect URLs are configured.
 
 ## Automated checks
 
-The test suite compiles the app's JavaScript and CSS against the Chrome 61 target and checks that the legacy CSS fallbacks, lazy account loading, PWA manifest, and safe service-worker request handling remain present. This catches regressions; it is not a full Android emulator or device test.
+The test suite compiles JavaScript and CSS for the Chrome 61 target and checks legacy layout fallbacks, lazy account loading, the PWA manifest, and safe service-worker request handling. These are regression checks, not a substitute for testing actual phones.
