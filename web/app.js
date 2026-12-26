@@ -5,11 +5,8 @@ let norm;
 try{const a=new RegExp('\\p{M}','gu'),b=new RegExp('[^\\p{L}\\p{N}]','gu');norm=s=>s.normalize('NFD').replace(a,'').toLowerCase().replace(b,'')}
 catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.,!?;:'"\u2019\u00bf\u00a1\u3001\u3002\uff0c\uff01\uff1f\u2026-]/g,'')}
 (()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.remove()})();
-let accountSession=null,authBusy=false;
-if(window.LQAuth){
-  window.LQAuth.ready.then(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
-  window.LQAuth.onChange(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
-}
+let accountSession=null,authBusy=false,authInitDone=false;
+if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
 let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0},Q={},C={},ip=null,T='learn';
 try{Object.assign(S,JSON.parse(localStorage.getItem('lq')||'{}'))}catch(e){}
 if(!L[S.lang])S.lang='es';
@@ -61,7 +58,7 @@ function confetti(){const e=['🎉','⭐','✨','🌸','🍎','🎈'];let h='';f
 
 /* ---------- tabs ---------- */
 const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['call','📹','Call'],['me','👤','Me']];
-function go(t){stop();Q={};if(t)T=t;const live2=T=='call'&&C.st=='live';
+function go(t){stop();Q={};if(t)T=t;if(T=='account'&&window.LQAuth&&!authInitDone){window.LQAuth.init().then(s=>{accountSession=s;authInitDone=true;if(T=='account')go('account')});}const live2=T=='call'&&C.st=='live';
 app({learn,practice,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
 if(T=='call')attach()}
 function learn(){const l=L[S.lang],lv=Math.floor(S.xp/100)+1,tx=todayXp(),p=Math.min(100,Math.round(tx/S.goal*100));
@@ -88,6 +85,7 @@ async function authAction(kind){
 if(!window.LQAuth||authBusy)return;
 authBusy=true;
 try{
+accountSession=await window.LQAuth.init();authInitDone=true;
 if(kind==='signup'){
 const email=($('#auth-email-up')||{}).value||'',password=($('#auth-pass-up')||{}).value||'';
 if(!email||password.length<6)throw new Error('Enter a valid email and a password with at least 6 characters.');
