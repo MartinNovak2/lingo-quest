@@ -46,13 +46,24 @@
   };
   window.LQAuth = api;
 
+  function loadSdk() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0';
+      script.onload = resolve;
+      script.onerror = function () { reject(new Error('Could not load the sign-in library.')); };
+      document.head.appendChild(script);
+    });
+  }
+
   api.ready = (async function () {
     if (!config.url || !config.publishableKey) {
       initError = 'Add your Supabase publishable key in web/supabase-config.js to enable accounts.';
       return null;
     }
-    if (!window.supabase || !window.supabase.createClient) {
-      initError = 'The sign-in library could not load. Check your connection and reload.';
+    try { await loadSdk(); } catch (e) {
+      initError = e.message || 'The sign-in library could not load. Check your connection and reload.';
       return null;
     }
     client = window.supabase.createClient(config.url, config.publishableKey, {
