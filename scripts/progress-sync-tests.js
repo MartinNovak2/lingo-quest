@@ -76,6 +76,7 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
   }]);
   const guest=boot(accountDb,Object.assign(empty(),{xp:40,gems:12,fz:1,calls:2,best:8,done:{ja:['guest-lesson']},days:['2026-12-26'],last:'2026-12-26',miss:{ja:{'3':2}}}));
   await guest.sync.setSession({user:{id:'test-user'}});
+  await guest.sync.onSave(JSON.parse(guest.w.localStorage.getItem('lq')));
   const merged=JSON.parse(guest.w.localStorage.getItem('lq'));
   ok(merged.xp===140 && merged.gems===62, 'guest XP and gems are added to existing account balances');
   ok(merged.fz===1 && merged.calls===3 && merged.best===8, 'guest freezes, calls and best score merge safely');
