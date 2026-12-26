@@ -73,7 +73,7 @@ begin
     v_has_lesson := exists (
       select 1 from public.progress_events e
       where e.user_id = v_user_id
-        and e.event_type = 'activity'
+        and e.event_type = 'lesson_completed'
         and e.local_date = v_claim_date
     ) or exists (
       select 1 from public.progress_events e
@@ -89,7 +89,7 @@ begin
     v_claim_date := substring(p_event_id from 13)::date;
     if extract(isodow from v_claim_date) <> 1
        or v_claim_date < date_trunc('week', current_date)::date - 7
-       or v_claim_date > date_trunc('week', current_date)::date + 7 then
+       or v_claim_date > date_trunc('week', current_date)::date then
       raise exception 'This weekly event has expired';
     end if;
     select count(distinct d.day) into v_activity_days
