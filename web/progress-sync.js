@@ -38,6 +38,7 @@
     finally{busy=false}
   }
   function onSave(s){
+    stateFn=function(){return s};
     if(!session||!session.user||busy)return;
     const m=read(),user=session.user.id,key='baseline:'+user;
     const prev=m[key];
