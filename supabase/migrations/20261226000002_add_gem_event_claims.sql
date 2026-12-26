@@ -86,7 +86,7 @@ begin
       raise exception 'Complete a lesson before claiming this reward';
     end if;
   elsif p_event_id like 'weekly-days-%' then
-    v_claim_date := substring(p_event_id from 14)::date;
+    v_claim_date := substring(p_event_id from 13)::date;
     if extract(isodow from v_claim_date) <> 1
        or v_claim_date < date_trunc('week', current_date)::date - 7
        or v_claim_date > date_trunc('week', current_date)::date then
