@@ -5,7 +5,7 @@ const esbuild = require('esbuild');
 
 const root = path.join(__dirname, '..');
 const web = name => fs.readFileSync(path.join(root, 'web', name), 'utf8');
-const jsFiles = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'supabase-config.js', 'auth.js', 'app.js'];
+const jsFiles = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'supabase-config.js', 'auth.js', 'progress-sync.js', 'app.js'];
 const cssFiles = ['style.css', 'style2.css', 'style3.css', 'account.css'];
 
 for (const name of jsFiles) {
@@ -20,6 +20,7 @@ const css = cssFiles.map(web).join('\n');
 const app = web('app.js');
 const sw = web('sw.js');
 
+if (!html.includes("<script src='/progress-sync.js'></script>")) throw new Error('Progress sync script is missing.');
 if (!html.includes("<script src='/auth.js'></script>")) throw new Error('Auth bootstrap script is missing.');
 if (html.includes('cdn.jsdelivr.net/npm/@supabase')) throw new Error('Supabase SDK must not load during guest startup.');
 if (!css.includes('.nogap') || !app.includes("row-gap:1px")) throw new Error('Flex-gap fallback for older WebViews is missing.');
