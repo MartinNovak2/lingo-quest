@@ -1,31 +1,39 @@
-# Samsung Galaxy S7 compatibility
+# Android compatibility
 
-## Compatibility target
+## Supported range and honest limits
 
-The web app is built as a local-first PWA and as a Capacitor Android app. The mobile bundle is transpiled to Chrome 61 syntax for older Android WebViews. Capacitor 7 supports Android API 23 and newer; a Galaxy S7 running its official Android 8.x firmware (API 26) is within that range.
+- **Native Android app:** Capacitor 7 requires Android API 23 or newer (Android 6.0+). Android 7 (API 24/25) and Android 8 (API 26) are within that range.
+- **Older Android WebViews:** the native bundle is transpiled to a Chrome 61 syntax target. This reduces syntax-related failures, but it does not polyfill every browser API or certify every vendor WebView.
+- **Web/PWA install:** use an updated Chrome or Android System WebView. Very old browser builds may not support all app features even if the phone itself is capable.
+- **Android 5 and older:** not supported by the current Capacitor 7 native setup. Supporting those versions would require a separate legacy native build and additional security and device testing; this project does not claim compatibility with them.
+- **Video calls:** camera, microphone, WebRTC, and secure-context requirements vary by browser and device. Lessons and local progress must remain usable when video calls are unavailable.
 
-Actual performance and camera behavior still depend on the exact S7 variant, Android/WebView updates, available storage, and permissions. This document is a compatibility target, not a claim that a physical S7 has been tested.
+## Compatibility improvements
 
-## Low-memory startup improvement
+- The native bundle targets Chrome 61 syntax.
+- CSS includes fallbacks for flexbox gap, aspect ratio, conic-gradient progress rings, and safe-area insets.
+- Guest startup does not download the Supabase SDK; it is loaded only when the Account screen is opened.
+- Guest lessons and progress remain local-first and do not require account sign-in.
+- The service worker caches the app shell for offline reopening.
 
-- The Supabase JavaScript SDK is no longer downloaded during guest startup.
-- It is loaded only when the user opens Account and requests account functionality.
-- Guest lessons remain local-first and do not need the account SDK or a network connection to start.
+## Recommended setup for a Galaxy S7
 
-## Recommended use on the S7
-
-1. Install all available Android system, Chrome, and Android System WebView updates for the device.
-2. Open the deployed app in an up-to-date Chrome browser, then use Add to Home screen.
-3. For the native Android build, use the generated Capacitor dist bundle and install a build whose minimum Android SDK is no higher than API 26.
-4. Keep some free device storage and close unused apps if the browser reloads under memory pressure.
-5. Test camera/microphone permissions separately before relying on Video Call.
+1. Check **Settings → About phone → Software information** to confirm the Android version.
+2. Install all available updates for Chrome and Android System WebView from Google Play, if the device offers them.
+3. For the easiest test, open the deployed web app in updated Chrome and choose **Add to Home screen**.
+4. For a native install, build the Capacitor app from the generated `dist/` bundle. Keep the Android minimum SDK at API 23 or lower (the current Capacitor 7 minimum is API 23).
+5. Keep some free storage available. Older devices may reload a browser tab when memory is low.
 
 ## Physical-device test checklist
 
-- First launch as Guest while online.
-- Relaunch in airplane mode and complete a lesson.
-- Confirm XP and lesson progress survive closing/reopening the app.
-- Open Account and confirm the SDK loads only at that point.
-- Test email sign-in and Google sign-in after the Supabase providers and redirect URLs are configured.
-- Test video call permissions and WebRTC separately.
-- Repeat on the actual Galaxy S7; emulator/build checks do not replace device testing.
+- Launch as Guest while online.
+- Close and reopen the app, then confirm saved progress remains.
+- Enable airplane mode, reopen the app, and complete a lesson.
+- Open Account and confirm the account SDK loads only then.
+- Confirm a missing camera/microphone permission or unavailable WebRTC does not prevent lessons from working.
+- Test email and Google sign-in only after the Supabase providers and redirect URLs are configured.
+- Repeat on the actual device. CI and emulator checks cannot replace physical-device testing.
+
+## Automated checks
+
+The test suite compiles the app's JavaScript and CSS against the Chrome 61 target and checks that the legacy CSS fallbacks, lazy account loading, PWA manifest, and safe service-worker request handling remain present. This catches regressions; it is not a full Android emulator or device test.
