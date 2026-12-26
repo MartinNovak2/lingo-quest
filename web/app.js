@@ -5,6 +5,11 @@ let norm;
 try{const a=new RegExp('\\p{M}','gu'),b=new RegExp('[^\\p{L}\\p{N}]','gu');norm=s=>s.normalize('NFD').replace(a,'').toLowerCase().replace(b,'')}
 catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.,!?;:'"\u2019\u00bf\u00a1\u3001\u3002\uff0c\uff01\uff1f\u2026-]/g,'')}
 (()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.remove()})();
+let accountSession=null,authBusy=false;
+if(window.LQAuth){
+  window.LQAuth.ready.then(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
+  window.LQAuth.onChange(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
+}
 let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0},Q={},C={},ip=null,T='learn';
 try{Object.assign(S,JSON.parse(localStorage.getItem('lq')||'{}'))}catch(e){}
 if(!L[S.lang])S.lang='es';
@@ -57,14 +62,48 @@ function confetti(){const e=['🎉','⭐','✨','🌸','🍎','🎈'];let h='';f
 /* ---------- tabs ---------- */
 const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['call','📹','Call'],['me','👤','Me']];
 function go(t){stop();Q={};if(t)T=t;const live2=T=='call'&&C.st=='live';
-app({learn,practice,call:callv,me}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
+app({learn,practice,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
 if(T=='call')attach()}
 function learn(){const l=L[S.lang],lv=Math.floor(S.xp/100)+1,tx=todayXp(),p=Math.min(100,Math.round(tx/S.goal*100));
 return`<div class='top' style='margin-bottom:0'><h1 style='flex:1'>Lingo Quest</h1><button class='chip' data-a='langs'>${l.f} ${l.n} ▾</button></div>${hero()}<div class='goal'><div class='ring' style='--p:${p}'><span>${p>=100?'✅':'🎯'}</span></div><div><b>Daily goal</b><br><small style='color:var(--mute)'>${tx} / ${S.goal} XP today · Level ${lv}</small></div></div><div class='stats'><div>🔥<b>${live()}</b><small>day streak</small></div><div>💎<b>${S.gems}</b><small>gems</small></div><div>⭐<b>${S.xp}</b><small>total XP</small></div></div>${path()}`}
 function practice(){const n=Object.keys(S.miss[S.lang]||{}).length;
 return`<h1>Practice</h1><p class='sub'>Keep your words fresh.</p><button class='big' data-a='review'>📝 Review weak words${n?' ('+n+')':''}</button><button class='big alt' data-a='speed'>⚡ Speed round: 30 seconds</button>${sup()?`<button class='big alt' data-a='sprac'>💬 Sentence practice</button>`:''}${n?'':`<p class='sub'>No weak words yet. Words you miss will show up here.</p>`}`}
 function me(){const lv=Math.floor(S.xp/100)+1,l=L[S.lang];
-return`<h1>Profile</h1><div class='hero'>${mascot('happy')}<div class='bub'>Level ${lv} · ${S.xp} XP · best streak ${S.maxs||0} days</div></div><div class='sk'>${week()}</div><button class='big alt' data-a='langs' style='margin-top:0'>${l.f} ${l.n} · change language</button><h2>Daily goal</h2><div class='row'>${[10,20,30,50].map(g=>`<button class='chip ${g==S.goal?'on':''}' data-a='goal' data-v='${g}'>${g} XP</button>`).join('')}</div><h2>Shop</h2><button class='big alt' data-a='buyfz' style='margin-top:0'>❄️ Streak freeze · 💎 30</button><p class='sub'>You have ${S.fz} (max 2). A freeze saves your streak if you miss one day.</p><h2>Achievements</h2><div class='grid'>${ACH.map(([e,n,f])=>`<div class='badge ${f()?'':'off'}'><i>${e}</i>${n}</div>`).join('')}</div>${ip?`<button class='big alt' data-a='inst'>📲 Install app</button>`:ios?`<p class='sub'>Install: tap Share, then Add to Home Screen.</p>`:''}`}
+return`<h1>Profile</h1><button class='big alt' data-a='account'>👤 Account · ${accountSession?'Signed in':'Guest mode'}</button><div class='hero'>${mascot('happy')}<div class='bub'>Level ${lv} · ${S.xp} XP · best streak ${S.maxs||0} days</div></div><div class='sk'>${week()}</div><button class='big alt' data-a='langs' style='margin-top:0'>${l.f} ${l.n} · change language</button><h2>Daily goal</h2><div class='row'>${[10,20,30,50].map(g=>`<button class='chip ${g==S.goal?'on':''}' data-a='goal' data-v='${g}'>${g} XP</button>`).join('')}</div><h2>Shop</h2><button class='big alt' data-a='buyfz' style='margin-top:0'>❄️ Streak freeze · 💎 30</button><p class='sub'>You have ${S.fz} (max 2). A freeze saves your streak if you miss one day.</p><h2>Achievements</h2><div class='grid'>${ACH.map(([e,n,f])=>`<div class='badge ${f()?'':'off'}'><i>${e}</i>${n}</div>`).join('')}</div>${ip?`<button class='big alt' data-a='inst'>📲 Install app</button>`:ios?`<p class='sub'>Install: tap Share, then Add to Home Screen.</p>`:''}`}
+function accountPage(){
+const email=accountSession&&accountSession.user?accountSession.user.email:'';
+const status=accountSession?'<b>Signed in</b><br>'+email:'<b>Guest mode</b><br>Your progress is saved on this device.';
+const configNote=window.LQAuth&&window.LQAuth.configured?'':'<p class="auth-note">Accounts are prepared in this branch, but the public Supabase publishable key still needs to be added to <code>web/supabase-config.js</code>. Never put a service-role or secret key there.</p>';
+return `<div class="top"><button class="x" data-a="accountback" aria-label="Back">‹</button><h2 style="margin:0">Account</h2></div>
+<div class="account-state">${status}</div>
+${accountSession?`<p class="auth-note">Your existing offline progress stays on this device when you sign out. Cloud progress transfer is not enabled until the database migration is reviewed and deployed.</p><button class="big alt" data-a="signout" ${authBusy?'disabled':''}>Sign out</button>`:`
+${configNote}
+<div class="auth-form"><h2 style="margin-top:0">Create account</h2><label for="auth-email-up">Email</label><input id="auth-email-up" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-up">Password</label><input id="auth-pass-up" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button class="big" data-a="signup" ${authBusy?'disabled':''}>Create account</button></div>
+<div class="auth-form"><h2 style="margin-top:0">I already have an account</h2><label for="auth-email-in">Email</label><input id="auth-email-in" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-in">Password</label><input id="auth-pass-in" type="password" autocomplete="current-password" placeholder="Password"><button class="big alt" data-a="signin" ${authBusy?'disabled':''}>Sign in</button></div>
+<button class="big alt" data-a="google" ${authBusy?'disabled':''}>Continue with Google</button>
+<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. Progress syncing and guest-to-account transfer will be added after the database migration is approved.</p>`}
+`;
+}
+async function authAction(kind){
+if(!window.LQAuth||authBusy)return;
+authBusy=true;go('account');
+try{
+if(kind==='signup'){
+const email=($('#auth-email-up')||{}).value||'',password=($('#auth-pass-up')||{}).value||'';
+if(!email||password.length<6)throw new Error('Enter a valid email and a password with at least 6 characters.');
+const result=await window.LQAuth.signUp(email.trim(),password);
+if(result.session){accountSession=result.session;toast('Account created.')}
+else toast('Check your email to confirm your account.');
+}else if(kind==='signin'){
+const email=($('#auth-email-in')||{}).value||'',password=($('#auth-pass-in')||{}).value||'';
+if(!email||!password)throw new Error('Enter your email and password.');
+const result=await window.LQAuth.signIn(email.trim(),password);accountSession=result.session;toast('Signed in.');
+}else if(kind==='google'){await window.LQAuth.google();return}
+else if(kind==='signout'){await window.LQAuth.signOut();accountSession=null;toast('Signed out. Your local progress is still here.')}
+}catch(e){toast(e&&e.message?e.message:'Account action failed.')}
+finally{authBusy=false;if(T==='account')go('account')}
+}
+
 function langs(f){f=(f||'').trim().toLowerCase();return Object.entries(L).filter(([k,v])=>v.n.toLowerCase().indexOf(f)>=0).map(([k,v])=>`<button class='mw' data-a='lang' data-v='${k}'><span style='font-size:1.6rem'>${v.f}</span><span>${v.n}</span>${k==S.lang?`<span style='margin-left:auto'>✓</span>`:''}</button>`).join('')||`<p class='sub'>No match yet.</p>`}
 function picker(){Q={mode:'p'};app(`<div class='top'><button class='x' data-a='home' aria-label='Back'>✕</button><h2 style='margin:0'>Choose a language</h2></div><input id='q' placeholder='Search ${Object.keys(L).length} languages' aria-label='Search languages' autocomplete='off'><div id='pl'>${langs()}</div>`)}
 
@@ -177,7 +216,7 @@ function mute(b,k,on,off){const t=C.ms&&C.ms[k]()[0];if(t){t.enabled=!t.enabled;
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-const A={lang:()=>{S.lang=v;save();go('learn')},langs:picker,tab:()=>go(v),lesson:()=>intro(v),hear:()=>say(Q.ws[v]),hears:()=>speak(J(stoks(+v))),hear2:()=>say(W[+v]),
+const A={account:()=>go('account'),accountback:()=>go('me'),signup:()=>authAction('signup'),signin:()=>authAction('signin'),google:()=>authAction('google'),signout:()=>authAction('signout'),lang:()=>{S.lang=v;save();go('learn')},langs:picker,tab:()=>go(v),lesson:()=>intro(v),hear:()=>say(Q.ws[v]),hears:()=>speak(J(stoks(+v))),hear2:()=>say(W[+v]),
 quest:()=>{stop();quest(v)},speed:()=>{stop();speed()},review,sprac,home:()=>go(),inst:()=>{if(ip){ip.prompt();ip=null}go()},
 say:()=>{const q=cur();q.match||(q.sen?speak(J(q.toks)):say(q.w))},
 pick:()=>{Q.mode=='s'?spick(b):grade(cur().o[v]==cur().w,b)},smc:()=>sgrade(cur().o[v]==cur().si,b),cmc:()=>{const q=cur();sgrade(q.o[v]==q.toks[q.bi],b)},
