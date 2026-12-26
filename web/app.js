@@ -4,18 +4,15 @@ const fm=(a,f)=>a.reduce((r,x)=>r.concat(f(x)),[]);
 let norm;
 try{const a=new RegExp('\\p{M}','gu'),b=new RegExp('[^\\p{L}\\p{N}]','gu');norm=s=>s.normalize('NFD').replace(a,'').toLowerCase().replace(b,'')}
 catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.,!?;:'"\u2019\u00bf\u00a1\u3001\u3002\uff0c\uff01\uff1f\u2026-]/g,'')}
-(()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.remove()})();
-let accountSession=null,authBusy=false;
-if(window.LQAuth){
-  window.LQAuth.ready.then(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
-  window.LQAuth.onChange(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
-}
+(()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.style.display='grid';d.style.gridTemplateColumns='1fr';if(d.scrollHeight!=3)document.documentElement.className+=' nogridgap';d.remove()})();
+let accountSession=null,authBusy=false,authInitDone=false;
+if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(window.LQSync){window.LQSync.setSession(s);window.LQSync.onSave(S);window.LQSync.onRemote=()=>{if(T)go(T)}}if(T=='me'||T=='account')go(T)});
 let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0},Q={},C={},ip=null,T='learn';
 try{Object.assign(S,JSON.parse(localStorage.getItem('lq')||'{}'))}catch(e){}
 if(!L[S.lang])S.lang='es';
 const OLD=['a1','a2','a3','a4','a5','d1','d2','d3'];
 for(const k in S.done)S.done[k]=S.done[k].map(x=>typeof x=='number'?OLD[x]:x).filter(Boolean);
-const save=()=>{try{localStorage.setItem('lq',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('lq',JSON.stringify(S));if(window.LQSync)window.LQSync.onSave(S)}catch(e){}};
 const ios=!window.Capacitor&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
 const NS={ja:1,zh:1},TTS='speechSynthesis' in window;
 const tg=w=>w.t[S.lang],ro=w=>w.r[S.lang]||'',J=a=>a.join(NS[S.lang]?'':' ');
@@ -61,7 +58,7 @@ function confetti(){const e=['🎉','⭐','✨','🌸','🍎','🎈'];let h='';f
 
 /* ---------- tabs ---------- */
 const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['call','📹','Call'],['me','👤','Me']];
-function go(t){stop();Q={};if(t)T=t;const live2=T=='call'&&C.st=='live';
+function go(t){stop();Q={};if(t)T=t;if(T=='account'&&window.LQAuth&&!authInitDone){window.LQAuth.init().then(s=>{accountSession=s;authInitDone=true;if(T=='account')go('account')});}const live2=T=='call'&&C.st=='live';
 app({learn,practice,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
 if(T=='call')attach()}
 function learn(){const l=L[S.lang],lv=Math.floor(S.xp/100)+1,tx=todayXp(),p=Math.min(100,Math.round(tx/S.goal*100));
@@ -73,7 +70,7 @@ return`<h1>Profile</h1><button class='big alt' data-a='account'>👤 Account · 
 function accountPage(){
 const email=accountSession&&accountSession.user?accountSession.user.email:'';
 const status=accountSession?'<b>Signed in</b><br>'+email:'<b>Guest mode</b><br>Your progress is saved on this device.';
-const configNote=window.LQAuth&&window.LQAuth.configured?'':'<p class="auth-note">Accounts are prepared in this branch, but the public Supabase publishable key still needs to be added to <code>web/supabase-config.js</code>. Never put a service-role or secret key there.</p>';
+const cfg=window.LQ_SUPABASE_CONFIG||{};const configNote=cfg.url&&cfg.publishableKey?'':'<p class="auth-note">Account sign-in is not configured yet. Add the public Supabase project URL and publishable key in <code>web/supabase-config.js</code>. Never put a service-role or secret key there.</p>';
 return `<div class="top"><button class="x" data-a="accountback" aria-label="Back">‹</button><h2 style="margin:0">Account</h2></div>
 <div class="account-state">${status}</div>
 ${accountSession?`<p class="auth-note">Your existing offline progress stays on this device when you sign out. Cloud progress transfer is not enabled until the database migration is reviewed and deployed.</p><button class="big alt" data-a="signout" ${authBusy?'disabled':''}>Sign out</button>`:`
@@ -81,13 +78,14 @@ ${configNote}
 <div class="auth-form"><h2 style="margin-top:0">Create account</h2><label for="auth-email-up">Email</label><input id="auth-email-up" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-up">Password</label><input id="auth-pass-up" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button class="big" data-a="signup" ${authBusy?'disabled':''}>Create account</button></div>
 <div class="auth-form"><h2 style="margin-top:0">I already have an account</h2><label for="auth-email-in">Email</label><input id="auth-email-in" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-in">Password</label><input id="auth-pass-in" type="password" autocomplete="current-password" placeholder="Password"><button class="big alt" data-a="signin" ${authBusy?'disabled':''}>Sign in</button></div>
 <button class="big alt" data-a="google" ${authBusy?'disabled':''}>Continue with Google</button>
-<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. Progress syncing and guest-to-account transfer will be added after the database migration is approved.</p>`}
+<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. Progress sync starts after sign-in when online. Your local save is kept as a safety copy.</p>`}
 `;
 }
 async function authAction(kind){
 if(!window.LQAuth||authBusy)return;
 authBusy=true;
 try{
+accountSession=await window.LQAuth.init();authInitDone=true;
 if(kind==='signup'){
 const email=($('#auth-email-up')||{}).value||'',password=($('#auth-pass-up')||{}).value||'';
 if(!email||password.length<6)throw new Error('Enter a valid email and a password with at least 6 characters.');

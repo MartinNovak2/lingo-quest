@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "start": "npx serve web",
-    "test": "node scripts/check-data.js && node scripts/smoke.js",
+    "test": "node scripts/check-data.js && node scripts/check-compatibility.js && node scripts/smoke.js",
     "assets": "capacitor-assets generate",
     "sync": "npm run build && cap sync",
     "ios": "cap open ios",

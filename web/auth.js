@@ -1,7 +1,4 @@
-/* Lingo Quest account authentication.
- * Uses only the public publishable key. Guest progress remains in localStorage.
- * Cloud progress sync is intentionally gated until the reviewed DB migration is deployed.
- */
+/* Lingo Quest authentication and progress-event transport. Public key only. */
 (function () {
   const config = window.LQ_SUPABASE_CONFIG || {};
   let client = null;
@@ -10,6 +7,7 @@
   const api = {
     configured: false,
     ready: Promise.resolve(null),
+    init: function () { return initClient(); },
     getSession: async function () {
       if (!client) return null;
       const result = await client.auth.getSession();
@@ -17,6 +15,18 @@
       return result.data.session;
     },
     onChange: function (fn) { listeners.push(fn); },
+    readProgressEvents: async function () {
+      if (!client) throw new Error('Account connection is not ready.');
+      const result = await client.from('progress_events').select('event_id,event_type,occurred_at,local_date,payload').order('occurred_at', { ascending: true });
+      if (result.error) throw result.error;
+      return result.data || [];
+    },
+    insertProgressEvents: async function (events) {
+      if (!client) throw new Error('Account connection is not ready.');
+      if (!events || !events.length) return;
+      const result = await client.from('progress_events').upsert(events, { onConflict: 'event_id', ignoreDuplicates: true });
+      if (result.error) throw result.error;
+    },
     signUp: async function (email, password) {
       if (!client) throw new Error(initError || 'Cloud sign-in is not configured yet.');
       const result = await client.auth.signUp({ email: email, password: password });
@@ -46,6 +56,8 @@
   };
   window.LQAuth = api;
 
+  let initPromise = null;
+
   function loadSdk() {
     if (window.supabase && window.supabase.createClient) return Promise.resolve();
     return new Promise(function (resolve, reject) {
@@ -57,27 +69,33 @@
     });
   }
 
-  api.ready = (async function () {
-    if (!config.url || !config.publishableKey) {
-      initError = 'Add your Supabase publishable key in web/supabase-config.js to enable accounts.';
-      return null;
-    }
-    try { await loadSdk(); } catch (e) {
-      initError = e.message || 'The sign-in library could not load. Check your connection and reload.';
-      return null;
-    }
-    client = window.supabase.createClient(config.url, config.publishableKey, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    });
-    api.configured = true;
-    client.auth.onAuthStateChange(function (_event, session) {
-      listeners.slice().forEach(function (fn) {
-        try { fn(session); } catch (e) { console.error(e); }
+  function initClient() {
+    if (client) return Promise.resolve(client);
+    if (initPromise) return initPromise;
+    initPromise = (async function () {
+      if (!config.url || !config.publishableKey) {
+        initError = 'Add your Supabase publishable key in web/supabase-config.js to enable accounts.';
+        return null;
+      }
+      try { await loadSdk(); } catch (e) {
+        initError = e.message || 'The sign-in library could not load. Check your connection and reload.';
+        return null;
+      }
+      client = window.supabase.createClient(config.url, config.publishableKey, {
+        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
       });
+      api.configured = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        listeners.slice().forEach(function (fn) {
+          try { fn(session); } catch (e) { console.error(e); }
+        });
+      });
+      return api.getSession();
+    })().catch(function (error) {
+      initError = error && error.message ? error.message : 'Could not initialize sign-in.';
+      return null;
     });
-    return api.getSession();
-  })().catch(function (error) {
-    initError = error && error.message ? error.message : 'Could not initialize sign-in.';
-    return null;
-  });
+    api.ready = initPromise;
+    return initPromise;
+  }
 })();

@@ -13,6 +13,7 @@
 /* Older Android WebViews */
 .nogap .top>*+*,.nogap .lvl>*+*,.nogap .goal>*+*,.nogap .hero>*+*,.nogap .node>*+*,.nogap .mw>*+*,.nogap .fb>b>*+*,.nogap .ctl>*+*,.nogap .tabs>*+*{margin-left:10px}
 .nogap .row>*,.nogap .ans>*,.nogap .bank>*{margin:0 8px 8px 0}
+.nogridgap .stats>*,.nogridgap .opts>*,.nogridgap .grid>*{margin:5px}
 @supports not (aspect-ratio:3/4){.vid{height:55vh}.vid .pip{height:30vw;max-height:30%}}
 @supports not (background:conic-gradient(red,blue)){.ring{background:var(--gold)}}
 @supports not (padding:env(safe-area-inset-bottom)){.fb{padding-bottom:16px}.tabs{padding-bottom:6px}}
