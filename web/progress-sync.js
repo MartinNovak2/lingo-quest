@@ -59,7 +59,7 @@
       else if(e.event_type==='call_completed')s.calls=(+s.calls||0)+1;
       else if(e.event_type==='word_missed'){s.miss=s.miss||{};s.miss[p.language]=s.miss[p.language]||{};s.miss[p.language][p.word_id]=(+s.miss[p.language][p.word_id]||0)+(+p.amount||0)}
       else if(e.event_type==='lesson_completed'){s.done[p.language]=s.done[p.language]||[];if(s.done[p.language].indexOf(p.lesson_id)<0)s.done[p.language].push(p.lesson_id)}
-      else if(e.event_type==='activity'){s.days=Array.from(new Set((s.days||[]).concat(e.local_date||[]))).sort().slice(-365);s.last=[s.last,e.local_date].filter(Boolean).sort().pop()||''}
+      else if(e.event_type==='activity'){s.days=Array.from(new Set((s.days||[]).concat(e.local_date||[]))).sort().slice(-365);s.last=[s.last,e.local_date].filter(Boolean).sort().pop()||'';if(p.streak!==undefined)s.streak=+p.streak||0;if(p.max_streak!==undefined)s.maxs=Math.max(+s.maxs||0,+p.max_streak||0)}
       else if(e.event_type==='speed_round_best')s.best=Math.max(+s.best||0,+p.score||0);
       else if(e.event_type==='preference_updated'){if(p.key==='language')s.lang=p.value;if(p.key==='daily_goal')s.goal=+p.value||s.goal}
       m.seen=(m.seen||[]).concat(e.event_id);
@@ -106,11 +106,11 @@
     const xp=Math.max(0,(+s.xp||0)-(+prev.xp||0));
     const gems=(+s.gems||0)-(+prev.gems||0);
     const freezes=(+s.fz||0)-(+prev.fz||0);
-    if(xp){queue(m,event('xp_earned',{amount:xp}));const day=s.td&&s.td.d||date();queue(m,event('daily_xp_earned',{amount:Math.min(xp,Math.max(0,(+s.td?.x||0)-(+prev.td?.x||0)))},day))}
+    if(xp){queue(m,event('xp_earned',{amount:xp}));const day=s.td&&s.td.d||date();const daily=Math.min(xp,Math.max(0,(+(s.td&&s.td.x)||0)-(+(prev.td&&prev.td.x)||0)));if(daily>0)queue(m,event('daily_xp_earned',{amount:daily},day))}
     if(gems>0)queue(m,event('gems_earned',{amount:gems}));else if(gems<0)queue(m,event('gems_spent',{amount:-gems}));
     if(freezes>0)queue(m,event('freeze_earned',{amount:freezes}));else if(freezes<0)queue(m,event('freeze_spent',{amount:-freezes}));
     Object.keys(s.done||{}).forEach(lang=>(s.done[lang]||[]).forEach(id=>{if(!(prev.done&&prev.done[lang]||[]).includes(id))queue(m,event('lesson_completed',{language:lang,lesson_id:String(id)}))}));
-    (s.days||[]).forEach(d=>{if((prev.days||[]).indexOf(d)<0)queue(m,event('activity',{},d))});
+    (s.days||[]).forEach(d=>{if((prev.days||[]).indexOf(d)<0)queue(m,event('activity',{streak:+s.streak||0,max_streak:+s.maxs||0},d))});
     if((+s.best||0)>(+prev.best||0))queue(m,event('speed_round_best',{score:+s.best}));
     if((+s.calls||0)>(+prev.calls||0))for(let i=0;i<(+s.calls||0)-(+prev.calls||0);i++)queue(m,event('call_completed',{}));
     Object.keys(s.miss||{}).forEach(lang=>Object.keys(s.miss[lang]||{}).forEach(word=>{
@@ -121,5 +121,5 @@
     if(s.goal!==prev.goal)queue(m,event('preference_updated',{key:'daily_goal',value:s.goal}));
     m[key]=clone(s);write(m);if(busy)pending=true;else sync();
   }
-  window.LQSync={setSession:function(s){session=s;paused=false;if(s)sync()},onSave:onSave,sync:sync,onRemote:function(){},isPaused:function(){return paused}};
+  window.LQSync={setSession:function(s){session=s;paused=false;if(s)return sync()},onSave:onSave,sync:sync,onRemote:function(){},isPaused:function(){return paused}};
 })();
