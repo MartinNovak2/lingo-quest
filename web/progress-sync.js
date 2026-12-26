@@ -9,7 +9,7 @@
   const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)});
   const date=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const stamp=()=>new Date().toISOString();
-  let stateFn=null,busy=false,session=null;
+  let stateFn=null,busy=false,pending=false,session=null;
   function snapshot(s,device){return{xp_total:Math.max(0,+s.xp||0),gems_balance:Math.max(0,+s.gems||0),completed_lessons:Object.keys(s.done||{}).reduce((a,k)=>a.concat((s.done[k]||[]).map(id=>k+':'+id)),[]),activity_dates:Array.from(new Set((s.days||[]).concat(s.last||[]).filter(Boolean))),speed_best:Math.max(0,+s.best||0),streak:Math.max(0,+s.streak||0),max_streak:Math.max(0,+s.maxs||0),last_activity:s.last||'',daily_goal:+s.goal||20,language:s.lang||'es',device_id:device,freeze_balance:+s.fz||0,miss:s.miss||{},calls:+s.calls||0,td:s.td||{d:'',x:0}}}
   function event(type,payload,localDate){return{event_id:uid(),event_type:type,occurred_at:stamp(),local_date:localDate||date(),payload:payload}}
   function queue(m,e){m.outbox=m.outbox||[];m.outbox.push(e);write(m)}
@@ -35,11 +35,11 @@
       m['baseline:'+user]=JSON.parse(JSON.stringify(s));write(m)
       if(window.LQSync&&window.LQSync.onRemote)window.LQSync.onRemote(s);
     }catch(e){console.warn('Lingo Quest sync paused:',e&&e.message||e)}
-    finally{busy=false}
+    finally{busy=false;if(pending){pending=false;sync()}}
   }
   function onSave(s){
     stateFn=function(){return s};
-    if(!session||!session.user||busy)return;
+    if(!session||!session.user)return;
     const m=read(),user=session.user.id,key='baseline:'+user;
     const prev=m[key];
     if(!prev){m[key]=JSON.parse(JSON.stringify(s));write(m);sync();return}
@@ -52,7 +52,7 @@
     if((+s.best||0)>(+prev.best||0))queue(m,event('speed_round_best',{score:+s.best}));
     if(s.lang!==prev.lang)queue(m,event('preference_updated',{key:'language',value:s.lang}));
     if(s.goal!==prev.goal)queue(m,event('preference_updated',{key:'daily_goal',value:s.goal}));
-    m[key]=JSON.parse(JSON.stringify(s));write(m);sync();
+    m[key]=JSON.parse(JSON.stringify(s));write(m);if(busy)pending=true;else sync();
   }
   window.LQSync={setSession:function(s){session=s;if(s)sync()},onSave:onSave,sync:sync,onRemote:function(){}};
 })();
