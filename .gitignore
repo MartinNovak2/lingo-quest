@@ -11,3 +11,8 @@ android/local.properties
 *.keystore
 *.jks
 dist/
+
+# local environment files and secrets
+.env
+.env.*
+!.env.example
