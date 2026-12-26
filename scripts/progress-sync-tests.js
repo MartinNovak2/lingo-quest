@@ -50,12 +50,15 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
   ok(db.rows.filter(e=>e.event_type==='gems_spent').reduce((n,e)=>n+e.payload.amount,0)===30, 'gem spending is represented as a debit');
   ok(db.rows.filter(e=>e.event_type==='freeze_spent').reduce((n,e)=>n+e.payload.amount,0)===1, 'freeze spending is represented as a debit');
 
+  // Event rewards pulled from the cloud also restore the claimed state on a second device.
+  db.rows.push({event_id:'00000000-0000-4000-8000-000000000123',event_type:'gems_earned',occurred_at:new Date().toISOString(),local_date:new Date().toISOString().slice(0,10),payload:{amount:5,source:'event',event_id:'daily-lesson-2026-12-26'}});
   // A clean second device pulls the cloud state instead of uploading a second snapshot.
   const second=boot(db,empty());
   await second.sync.setSession({user:{id:'test-user'}});
   await second.sync.onSave(JSON.parse(second.w.localStorage.getItem('lq')));
   const pulled=JSON.parse(second.w.localStorage.getItem('lq'));
-  ok(pulled.xp===125 && pulled.gems===20 && pulled.fz===0, 'clean device pulls merged XP, gems and freeze balance');
+  ok(pulled.xp===125 && pulled.gems===25 && pulled.fz===0, 'clean device pulls merged XP, gems and freeze balance including event rewards');
+  ok(pulled.eventClaims.includes('daily-lesson-2026-12-26'), 'clean device restores event reward claim state');
   ok(db.rows.filter(e=>e.event_type==='legacy_snapshot').length===1, 'second device does not create another baseline');
 
   // Independent guest progress on another device is never silently overwritten.
