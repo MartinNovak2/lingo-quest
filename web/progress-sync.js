@@ -32,7 +32,7 @@
     }
   }
   function applyEvents(s,events,m){
-    const snapshots=events.filter(e=>e.event_type==='legacy_snapshot');
+    const snapshots=events.filter(e=>e.event_type==='legacy_snapshot'||e.event_type==='guest_import');
     snapshots.forEach(e=>{
       const p=e.payload||{};
       s.xp=Math.max(+s.xp||0,+p.xp_total||0);
