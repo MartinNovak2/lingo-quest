@@ -12,7 +12,7 @@
   const stamp=()=>new Date().toISOString();
   let stateFn=null,busy=false,pending=false,session=null,paused=false;
   const clone=s=>JSON.parse(JSON.stringify(s));
-  function hasProgress(s){return !!((+s.xp||0)||(+s.gems||0)||(+s.fz||0)||(+s.calls||0)||(+s.best||0)||(s.days||[]).length||Object.keys(s.done||{}).some(k=>(s.done[k]||[]).length));}
+  function hasProgress(s){return !!((+s.xp||0)||(+s.gems||0)||(+s.fz||0)||(+s.calls||0)||(+s.best||0)||(+((s.td||{}).x)||0)||(s.days||[]).length||Object.keys(s.done||{}).some(k=>(s.done[k]||[]).length)||Object.keys(s.miss||{}).some(k=>Object.keys(s.miss[k]||{}).length));}
   function snapshot(s,device){return{xp_total:Math.max(0,+s.xp||0),gems_balance:Math.max(0,+s.gems||0),completed_lessons:Object.keys(s.done||{}).reduce((a,k)=>a.concat((s.done[k]||[]).map(id=>k+':'+id)),[]),activity_dates:Array.from(new Set((s.days||[]).concat(s.last||[]).filter(Boolean))),speed_best:Math.max(0,+s.best||0),streak:Math.max(0,+s.streak||0),max_streak:Math.max(0,+s.maxs||0),last_activity:s.last||'',daily_goal:+s.goal||20,language:s.lang||'es',device_id:device,freeze_balance:+s.fz||0,miss:s.miss||{},calls:+s.calls||0,td:s.td||{d:'',x:0}}}
   function event(type,payload,localDate){return{event_id:uid(),event_type:type,occurred_at:stamp(),local_date:localDate||date(),payload:payload}}
   function queue(m,e){m.outbox=m.outbox||[];m.outbox.push(e);write(m)}
@@ -102,7 +102,7 @@
     stateFn=function(){return s};
     if(!session||!session.user||paused)return;
     const m=read(),user=session.user.id,key='baseline:'+user,prev=m[key];
-    if(!prev){m[key]=clone(s);write(m);sync();return}
+    if(!prev){m[key]=clone(s);write(m);return sync()}
     const xp=Math.max(0,(+s.xp||0)-(+prev.xp||0));
     const gems=(+s.gems||0)-(+prev.gems||0);
     const freezes=(+s.fz||0)-(+prev.fz||0);
@@ -119,7 +119,7 @@
     }));
     if(s.lang!==prev.lang)queue(m,event('preference_updated',{key:'language',value:s.lang}));
     if(s.goal!==prev.goal)queue(m,event('preference_updated',{key:'daily_goal',value:s.goal}));
-    m[key]=clone(s);write(m);if(busy)pending=true;else sync();
+    m[key]=clone(s);write(m);if(busy){pending=true;return}return sync();
   }
   window.LQSync={setSession:function(s){session=s;paused=false;if(s)return sync()},onSave:onSave,sync:sync,onRemote:function(){},isPaused:function(){return paused}};
 })();
