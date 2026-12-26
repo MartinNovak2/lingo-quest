@@ -8,6 +8,10 @@ create table if not exists public.guest_progress_imports (
 );
 alter table public.guest_progress_imports enable row level security;
 revoke all on table public.guest_progress_imports from anon, authenticated;
+grant insert on table public.guest_progress_imports to authenticated;
+create policy "Users can create their own guest import markers"
+  on public.guest_progress_imports for insert to authenticated
+  with check ((select auth.uid()) = user_id);
 
 alter table public.progress_events
   drop constraint if exists progress_events_type_check;
@@ -66,7 +70,7 @@ alter table public.progress_events
 create or replace function public.import_guest_progress(p_import_id uuid, p_payload jsonb)
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
