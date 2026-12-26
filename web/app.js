@@ -69,7 +69,7 @@ return`<h1>Practice</h1><p class='sub'>Keep your words fresh.</p><button class='
 function eventDates(){
  const now=new Date(),today=ds(now),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()+(monday.getDay()+6)%7);
  const weekStart=ds(monday),weekDates=(S.days||[]).filter(d=>d>=weekStart&&d<=today);
- const weekId=now.getFullYear()+'-'+String(Math.ceil((((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,1))/86400000)+new Date(now.getFullYear(),0,1).getDay()+6)/7)).padStart(2,'0');
+ const weekId=weekStart;
  return {today,weekStart,weekDates,weekId,month:today.slice(0,7)};
 }
 function events(){
@@ -77,7 +77,7 @@ function events(){
  const list=[
   {id:'daily-lesson-'+d.today,icon:'📘',title:'Daily learner',desc:'Complete at least one lesson today.',reward:5,done:S.last===d.today},
   {id:'weekly-days-'+d.weekId,icon:'🔥',title:'Weekly streak',desc:'Practice on 3 different days this week.',reward:20,done:d.weekDates.length>=3,progress:Math.min(d.weekDates.length,3)+'/3 days'},
-  {id:'monthly-speed-'+d.month,icon:'⚡',title:'Speed champion',desc:'Reach a score of 10 or higher in Speed Round.',reward:15,done:(+S.best||0)>=10,progress:'Best: '+(+S.best||0)}
+  {id:'special-speed-10',icon:'⚡',title:'Speed champion',desc:'Reach a score of 10 or higher in Speed Round.',reward:15,done:(+S.best||0)>=10,progress:'Best: '+(+S.best||0)}
  ];
  return '<h1>Events 🎁</h1><p class="sub">Complete challenges to earn extra free gems. Each event reward can be claimed once.</p>'+list.map(x=>{
   const claimed=claims.includes(x.id),ready=x.done&&!claimed;
