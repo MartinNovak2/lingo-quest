@@ -73,12 +73,12 @@ const status=accountSession?'<b>Signed in</b><br>'+email:'<b>Guest mode</b><br>Y
 const cfg=window.LQ_SUPABASE_CONFIG||{};const configNote=cfg.url&&cfg.publishableKey?'':'<p class="auth-note">Account sign-in is not configured yet. Add the public Supabase project URL and publishable key in <code>web/supabase-config.js</code>. Never put a service-role or secret key there.</p>';
 return `<div class="top"><button class="x" data-a="accountback" aria-label="Back">‹</button><h2 style="margin:0">Account</h2></div>
 <div class="account-state">${status}</div>
-${accountSession?`<p class="auth-note">Your existing offline progress stays on this device when you sign out. Cloud progress transfer is not enabled until the database migration is reviewed and deployed.</p><button class="big alt" data-a="signout" ${authBusy?'disabled':''}>Sign out</button>`:`
+${accountSession?`<p class="auth-note">Your offline progress stays on this device when you sign out. If this device already has separate guest progress while your account has cloud progress, sync pauses to protect both saves; it will not silently overwrite or combine them.</p><button class="big alt" data-a="signout" ${authBusy?'disabled':''}>Sign out</button>`:`
 ${configNote}
 <div class="auth-form"><h2 style="margin-top:0">Create account</h2><label for="auth-email-up">Email</label><input id="auth-email-up" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-up">Password</label><input id="auth-pass-up" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button class="big" data-a="signup" ${authBusy?'disabled':''}>Create account</button></div>
 <div class="auth-form"><h2 style="margin-top:0">I already have an account</h2><label for="auth-email-in">Email</label><input id="auth-email-in" type="email" autocomplete="email" placeholder="you@example.com"><label for="auth-pass-in">Password</label><input id="auth-pass-in" type="password" autocomplete="current-password" placeholder="Password"><button class="big alt" data-a="signin" ${authBusy?'disabled':''}>Sign in</button></div>
 <button class="big alt" data-a="google" ${authBusy?'disabled':''}>Continue with Google</button>
-<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. Progress sync starts after sign-in when online. Your local save is kept as a safety copy.</p>`}
+<p class="auth-note">You can keep playing as a guest. Signing in will not erase your local progress. After sign-in, a clean device can download your cloud progress. If this device already has separate guest progress, sync pauses and keeps it local rather than risking a duplicate or lost save.</p>`}
 `;
 }
 async function authAction(kind){
