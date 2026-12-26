@@ -8,10 +8,17 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function client(rows) {
   let failAfterCommit = false;
+  const imported = new Set();
   return {
     rows,
     setFailAfterCommit() { failAfterCommit = true; },
     async readProgressEvents() { return this.rows.slice().sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)); },
+    async importGuestProgress(importId,payload) {
+      if(imported.has(importId)) return false;
+      imported.add(importId);
+      this.rows.push({event_id:'guest-'+importId,event_type:'guest_import',occurred_at:new Date().toISOString(),local_date:new Date().toISOString().slice(0,10),payload});
+      return true;
+    },
     async insertProgressEvents(events) {
       for (const e of events) {
         if (e.event_type === 'legacy_snapshot' && this.rows.some(x => x.event_type === 'legacy_snapshot')) {
@@ -50,21 +57,35 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
   ok(db.rows.filter(e=>e.event_type==='gems_spent').reduce((n,e)=>n+e.payload.amount,0)===30, 'gem spending is represented as a debit');
   ok(db.rows.filter(e=>e.event_type==='freeze_spent').reduce((n,e)=>n+e.payload.amount,0)===1, 'freeze spending is represented as a debit');
 
+  // Event rewards pulled from the cloud also restore the claimed state on a second device.
+  db.rows.push({event_id:'00000000-0000-4000-8000-000000000123',event_type:'gems_earned',occurred_at:new Date().toISOString(),local_date:new Date().toISOString().slice(0,10),payload:{amount:5,source:'event',event_id:'daily-lesson-2026-12-26'}});
   // A clean second device pulls the cloud state instead of uploading a second snapshot.
   const second=boot(db,empty());
   await second.sync.setSession({user:{id:'test-user'}});
   await second.sync.onSave(JSON.parse(second.w.localStorage.getItem('lq')));
   const pulled=JSON.parse(second.w.localStorage.getItem('lq'));
-  ok(pulled.xp===125 && pulled.gems===20 && pulled.fz===0, 'clean device pulls merged XP, gems and freeze balance');
+  ok(pulled.xp===125 && pulled.gems===25 && pulled.fz===0, 'clean device pulls merged XP, gems and freeze balance including event rewards');
+  ok(pulled.eventClaims.includes('daily-lesson-2026-12-26'), 'clean device restores event reward claim state');
   ok(db.rows.filter(e=>e.event_type==='legacy_snapshot').length===1, 'second device does not create another baseline');
 
-  // Independent guest progress on another device is never silently overwritten.
-  const guest=boot(db,Object.assign(empty(),{xp:40,gems:12,done:{ja:['a1']}}));
+  // Existing account progress and guest progress are merged additively, once.
+  const accountDb=client([{
+    event_id:'00000000-0000-4000-8000-000000000321',
+    event_type:'legacy_snapshot',occurred_at:'2026-12-25T10:00:00.000Z',local_date:'2026-12-25',
+    payload:{xp_total:100,gems_balance:50,freeze_balance:0,calls:1,speed_best:4,streak:2,max_streak:3,last_activity:'2026-12-25',daily_goal:20,language:'ja',completed_lessons:['ja:account-lesson'],activity_dates:['2026-12-25'],miss:{},td:{d:'',x:0}}
+  }]);
+  const guest=boot(accountDb,Object.assign(empty(),{xp:40,gems:12,fz:1,calls:2,best:8,done:{ja:['guest-lesson']},days:['2026-12-26'],last:'2026-12-26',miss:{ja:{'3':2}}}));
   await guest.sync.setSession({user:{id:'test-user'}});
   await guest.sync.onSave(JSON.parse(guest.w.localStorage.getItem('lq')));
-  const kept=JSON.parse(guest.w.localStorage.getItem('lq'));
-  ok(kept.xp===40 && kept.gems===12, 'separate guest progress remains local when merge is ambiguous');
-  ok(guest.sync.isPaused(), 'ambiguous guest merge pauses cloud sync');
+  const merged=JSON.parse(guest.w.localStorage.getItem('lq'));
+  ok(merged.xp===140 && merged.gems===62, 'guest XP and gems are added to existing account balances');
+  ok(merged.fz===1 && merged.calls===3 && merged.best===8, 'guest freezes, calls and best score merge safely');
+  ok(merged.done.ja.includes('account-lesson') && merged.done.ja.includes('guest-lesson'), 'completed lessons from both profiles are preserved');
+  ok(merged.days.includes('2026-12-25') && merged.days.includes('2026-12-26'), 'activity dates from both profiles are preserved');
+  await guest.sync.sync();
+  const afterRetry=JSON.parse(guest.w.localStorage.getItem('lq'));
+  ok(afterRetry.xp===140 && afterRetry.gems===62, 'repeated sync does not import guest progress twice');
+  ok(accountDb.rows.filter(e=>e.event_type==='guest_import').length===1, 'one guest import event is stored');
   first.close();second.close();guest.close();
   console.log('Progress sync safety tests passed');
 })().catch(error=>{console.error(error);process.exit(1)});
