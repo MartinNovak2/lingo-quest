@@ -7,7 +7,7 @@ catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 (()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.style.display='grid';d.style.gridTemplateColumns='1fr';if(d.scrollHeight!=3)document.documentElement.className+=' nogridgap';d.remove()})();
 let accountSession=null,authBusy=false,authInitDone=false;
 if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(window.LQSync){window.LQSync.setSession(s);window.LQSync.onSave(S);window.LQSync.onRemote=()=>{if(T)go(T)}}if(T=='me'||T=='account')go(T)});
-let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0},Q={},C={},ip=null,T='learn';
+let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0,eventClaims:[]},Q={},C={},ip=null,T='learn';
 try{Object.assign(S,JSON.parse(localStorage.getItem('lq')||'{}'))}catch(e){}
 if(!L[S.lang])S.lang='es';
 const OLD=['a1','a2','a3','a4','a5','d1','d2','d3'];
@@ -57,14 +57,49 @@ function mascot(m){const c=m=='cheer',s=m=='sad',K='#10233f';return`<svg viewBox
 function confetti(){const e=['🎉','⭐','✨','🌸','🍎','🎈'];let h='';for(let i=0;i<26;i++)h+=`<span style='left:${Math.random()*96}%;animation-delay:${Math.random()*.9}s'>${e[i%6]}</span>`;const d=document.createElement('div');d.className='cf';d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
 
 /* ---------- tabs ---------- */
-const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['call','📹','Call'],['me','👤','Me']];
+const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['events','🎁','Events'],['call','📹','Call'],['me','👤','Me']];
 function go(t){stop();Q={};if(t)T=t;if(T=='account'&&window.LQAuth&&!authInitDone){window.LQAuth.init().then(s=>{accountSession=s;authInitDone=true;if(T=='account')go('account')});}const live2=T=='call'&&C.st=='live';
-app({learn,practice,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
+app({learn,practice,events,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
 if(T=='call')attach()}
 function learn(){const l=L[S.lang],lv=Math.floor(S.xp/100)+1,tx=todayXp(),p=Math.min(100,Math.round(tx/S.goal*100));
 return`<div class='top' style='margin-bottom:0'><h1 style='flex:1'>Lingo Quest</h1><button class='chip' data-a='langs'>${l.f} ${l.n} ▾</button></div>${hero()}<div class='goal'><div class='ring' style='--p:${p}'><span>${p>=100?'✅':'🎯'}</span></div><div><b>Daily goal</b><br><small style='color:var(--mute)'>${tx} / ${S.goal} XP today · Level ${lv}</small></div></div><div class='stats'><div>🔥<b>${live()}</b><small>day streak</small></div><div>💎<b>${S.gems}</b><small>gems</small></div><div>⭐<b>${S.xp}</b><small>total XP</small></div></div>${path()}`}
 function practice(){const n=Object.keys(S.miss[S.lang]||{}).length;
 return`<h1>Practice</h1><p class='sub'>Keep your words fresh.</p><button class='big' data-a='review'>📝 Review weak words${n?' ('+n+')':''}</button><button class='big alt' data-a='speed'>⚡ Speed round: 30 seconds</button>${sup()?`<button class='big alt' data-a='sprac'>💬 Sentence practice</button>`:''}${n?'':`<p class='sub'>No weak words yet. Words you miss will show up here.</p>`}`}
+
+function eventDates(){
+ const now=new Date(),today=ds(now),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()+(monday.getDay()+6)%7);
+ const weekStart=ds(monday),weekDates=(S.days||[]).filter(d=>d>=weekStart&&d<=today);
+ const weekId=weekStart;
+ return {today,weekStart,weekDates,weekId,month:today.slice(0,7)};
+}
+function events(){
+ const d=eventDates(),claims=S.eventClaims||[];
+ const list=[
+  {id:'daily-lesson-'+d.today,icon:'📘',title:'Daily learner',desc:'Complete at least one lesson today.',reward:5,done:S.last===d.today},
+  {id:'weekly-days-'+d.weekId,icon:'🔥',title:'Weekly streak',desc:'Practice on 3 different days this week.',reward:20,done:d.weekDates.length>=3,progress:Math.min(d.weekDates.length,3)+'/3 days'},
+  {id:'special-speed-10',icon:'⚡',title:'Speed champion',desc:'Reach a score of 10 or higher in Speed Round.',reward:15,done:(+S.best||0)>=10,progress:'Best: '+(+S.best||0)}
+ ];
+ return '<h1>Events 🎁</h1><p class="sub">Complete challenges to earn extra free gems. Each event reward can be claimed once.</p>'+list.map(x=>{
+  const claimed=claims.includes(x.id),ready=x.done&&!claimed;
+  return '<div class="event-card"><div class="event-icon">'+x.icon+'</div><div class="event-info"><b>'+x.title+'</b><p>'+x.desc+'</p><small>'+x.reward+' 💎'+(x.progress?' · '+x.progress:'')+'</small></div><button class="event-claim" data-a="eventclaim" data-v="'+x.id+'" data-r="'+x.reward+'" '+(!ready?'disabled':'')+'>'+(claimed?'Claimed ✓':ready?'Claim gems':'In progress')+'</button></div>';
+ }).join('')+'<p class="sub">Your gems are added to your balance. Signed-in rewards are protected against repeat claims across devices; guest rewards are saved on this device.</p><div class="stats"><div>💎<b>'+S.gems+'</b><small>Your gems</small></div><div>🎁<b>'+claims.length+'</b><small>Events claimed</small></div></div>';
+}
+async function claimEvent(id,reward){
+ S.eventClaims=S.eventClaims||[];
+ if(S.eventClaims.includes(id))return toast('You already claimed this event.');
+ if(accountSession&&window.LQAuth&&window.LQAuth.claimEventReward){
+  try{
+   await window.LQAuth.claimEventReward(id,reward);
+   S.eventClaims.push(id);save();
+   if(window.LQSync)await window.LQSync.sync();
+   toast('Event reward claimed!');
+  }catch(e){toast(e&&e.message?e.message:'Could not claim this reward. Try again online.');return}
+ }else{
+  S.eventClaims.push(id);S.gems=(+S.gems||0)+reward;save();toast('+'+reward+' free gems!');
+ }
+ go('events');
+}
+
 function me(){const lv=Math.floor(S.xp/100)+1,l=L[S.lang];
 return`<h1>Profile</h1><button class='big alt' data-a='account'>👤 Account · ${accountSession?'Signed in':'Guest mode'}</button><div class='hero'>${mascot('happy')}<div class='bub'>Level ${lv} · ${S.xp} XP · best streak ${S.maxs||0} days</div></div><div class='sk'>${week()}</div><button class='big alt' data-a='langs' style='margin-top:0'>${l.f} ${l.n} · change language</button><h2>Daily goal</h2><div class='row'>${[10,20,30,50].map(g=>`<button class='chip ${g==S.goal?'on':''}' data-a='goal' data-v='${g}'>${g} XP</button>`).join('')}</div><h2>Shop</h2><button class='big alt' data-a='buyfz' style='margin-top:0'>❄️ Streak freeze · 💎 30</button><p class='sub'>You have ${S.fz} (max 2). A freeze saves your streak if you miss one day.</p><h2>Achievements</h2><div class='grid'>${ACH.map(([e,n,f])=>`<div class='badge ${f()?'':'off'}'><i>${e}</i>${n}</div>`).join('')}</div>${ip?`<button class='big alt' data-a='inst'>📲 Install app</button>`:ios?`<p class='sub'>Install: tap Share, then Add to Home Screen.</p>`:''}`}
 function accountPage(){
@@ -214,7 +249,7 @@ function mute(b,k,on,off){const t=C.ms&&C.ms[k]()[0];if(t){t.enabled=!t.enabled;
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-const A={account:()=>go('account'),accountback:()=>go('me'),signup:()=>authAction('signup'),signin:()=>authAction('signin'),google:()=>authAction('google'),signout:()=>authAction('signout'),lang:()=>{S.lang=v;save();go('learn')},langs:picker,tab:()=>go(v),lesson:()=>intro(v),hear:()=>say(Q.ws[v]),hears:()=>speak(J(stoks(+v))),hear2:()=>say(W[+v]),
+const A={eventclaim:()=>claimEvent(v,+b.dataset.r),account:()=>go('account'),accountback:()=>go('me'),signup:()=>authAction('signup'),signin:()=>authAction('signin'),google:()=>authAction('google'),signout:()=>authAction('signout'),lang:()=>{S.lang=v;save();go('learn')},langs:picker,tab:()=>go(v),lesson:()=>intro(v),hear:()=>say(Q.ws[v]),hears:()=>speak(J(stoks(+v))),hear2:()=>say(W[+v]),
 quest:()=>{stop();quest(v)},speed:()=>{stop();speed()},review,sprac,home:()=>go(),inst:()=>{if(ip){ip.prompt();ip=null}go()},
 say:()=>{const q=cur();q.match||(q.sen?speak(J(q.toks)):say(q.w))},
 pick:()=>{Q.mode=='s'?spick(b):grade(cur().o[v]==cur().w,b)},smc:()=>sgrade(cur().o[v]==cur().si,b),cmc:()=>{const q=cur();sgrade(q.o[v]==q.toks[q.bi],b)},
