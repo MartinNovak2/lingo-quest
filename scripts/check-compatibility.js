@@ -21,7 +21,7 @@ const app = web('app.js');
 const sw = web('sw.js');
 
 if (!html.includes("<script src='/auth.js'></script>")) throw new Error('Auth bootstrap script is missing.');
-if (/https:\\/\\/cdn\\.jsdelivr\\.net\\/npm\\/@supabase/.test(html)) throw new Error('Supabase SDK must not load during guest startup.');
+if (html.includes('cdn.jsdelivr.net/npm/@supabase')) throw new Error('Supabase SDK must not load during guest startup.');
 if (!css.includes('.nogap') || !app.includes("row-gap:1px")) throw new Error('Flex-gap fallback for older WebViews is missing.');
 if (!css.includes('@supports not (aspect-ratio:3/4)')) throw new Error('Video aspect-ratio fallback is missing.');
 if (!css.includes('@supports not (background:conic-gradient(red,blue))')) throw new Error('Progress-ring fallback is missing.');
