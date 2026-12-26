@@ -10,6 +10,7 @@
   const api = {
     configured: false,
     ready: Promise.resolve(null),
+    init: function () { return initClient(); },
     getSession: async function () {
       if (!client) return null;
       const result = await client.auth.getSession();
@@ -46,6 +47,8 @@
   };
   window.LQAuth = api;
 
+  let initPromise = null;
+
   function loadSdk() {
     if (window.supabase && window.supabase.createClient) return Promise.resolve();
     return new Promise(function (resolve, reject) {
@@ -57,27 +60,33 @@
     });
   }
 
-  api.ready = (async function () {
-    if (!config.url || !config.publishableKey) {
-      initError = 'Add your Supabase publishable key in web/supabase-config.js to enable accounts.';
-      return null;
-    }
-    try { await loadSdk(); } catch (e) {
-      initError = e.message || 'The sign-in library could not load. Check your connection and reload.';
-      return null;
-    }
-    client = window.supabase.createClient(config.url, config.publishableKey, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    });
-    api.configured = true;
-    client.auth.onAuthStateChange(function (_event, session) {
-      listeners.slice().forEach(function (fn) {
-        try { fn(session); } catch (e) { console.error(e); }
+  function initClient() {
+    if (client) return Promise.resolve(client);
+    if (initPromise) return initPromise;
+    initPromise = (async function () {
+      if (!config.url || !config.publishableKey) {
+        initError = 'Add your Supabase publishable key in web/supabase-config.js to enable accounts.';
+        return null;
+      }
+      try { await loadSdk(); } catch (e) {
+        initError = e.message || 'The sign-in library could not load. Check your connection and reload.';
+        return null;
+      }
+      client = window.supabase.createClient(config.url, config.publishableKey, {
+        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
       });
+      api.configured = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        listeners.slice().forEach(function (fn) {
+          try { fn(session); } catch (e) { console.error(e); }
+        });
+      });
+      return api.getSession();
+    })().catch(function (error) {
+      initError = error && error.message ? error.message : 'Could not initialize sign-in.';
+      return null;
     });
-    return api.getSession();
-  })().catch(function (error) {
-    initError = error && error.message ? error.message : 'Could not initialize sign-in.';
-    return null;
-  });
+    api.ready = initPromise;
+    return initPromise;
+  }
 })();
