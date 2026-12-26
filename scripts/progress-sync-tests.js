@@ -40,6 +40,7 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
   await first.sync.setSession({user:{id:'test-user'}});
   await first.sync.onSave(JSON.parse(first.w.localStorage.getItem('lq')));
   ok(db.rows.filter(e=>e.event_type==='legacy_snapshot').length===1, 'one initial baseline is uploaded');
+  ok(db.rows.every(e=>e.user_id==='test-user'), 'every uploaded progress event is tied to the authenticated user');
 
   // A committed event whose response is lost must be safe to retry.
   db.setFailAfterCommit();

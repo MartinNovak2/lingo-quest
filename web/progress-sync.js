@@ -14,7 +14,11 @@
   const clone=s=>JSON.parse(JSON.stringify(s));
   function hasProgress(s){return !!((+s.xp||0)||(+s.gems||0)||(+s.fz||0)||(+s.calls||0)||(+s.best||0)||(+((s.td||{}).x)||0)||(s.days||[]).length||Object.keys(s.done||{}).some(k=>(s.done[k]||[]).length)||Object.keys(s.miss||{}).some(k=>Object.keys(s.miss[k]||{}).length));}
   function snapshot(s,device){return{xp_total:Math.max(0,+s.xp||0),gems_balance:Math.max(0,+s.gems||0),completed_lessons:Object.keys(s.done||{}).reduce((a,k)=>a.concat((s.done[k]||[]).map(id=>k+':'+id)),[]),activity_dates:Array.from(new Set((s.days||[]).concat(s.last||[]).filter(Boolean))),speed_best:Math.max(0,+s.best||0),streak:Math.max(0,+s.streak||0),max_streak:Math.max(0,+s.maxs||0),last_activity:s.last||'',daily_goal:+s.goal||20,language:s.lang||'es',device_id:device,freeze_balance:+s.fz||0,miss:s.miss||{},calls:+s.calls||0,td:s.td||{d:'',x:0}}}
-  function event(type,payload,localDate){return{event_id:uid(),event_type:type,occurred_at:stamp(),local_date:localDate||date(),payload:payload}}
+  function event(type,payload,localDate){
+    const userId=session&&session.user&&session.user.id;
+    if(!userId)throw new Error('Cannot create a cloud progress event without a signed-in user.');
+    return{event_id:uid(),user_id:userId,event_type:type,occurred_at:stamp(),local_date:localDate||date(),payload:payload};
+  }
   function queue(m,e){m.outbox=m.outbox||[];m.outbox.push(e);write(m)}
   async function flush(m){
     if(!m.outbox||!m.outbox.length)return;
