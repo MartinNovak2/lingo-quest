@@ -50,7 +50,22 @@
     events.forEach(e=>{
       if((m.seen||[]).indexOf(e.event_id)>=0)return;
       const p=e.payload||{};
-      if(e.event_type==='xp_earned')s.xp=(+s.xp||0)+(+p.amount||0);
+      if(e.event_type==='guest_import'){
+        s.xp=(+s.xp||0)+(+p.xp_total||0);
+        s.gems=(+s.gems||0)+(+p.gems_balance||0);
+        s.fz=Math.min(2,(+s.fz||0)+(+p.freeze_balance||0));
+        s.calls=(+s.calls||0)+(+p.calls||0);
+        s.best=Math.max(+s.best||0,+p.speed_best||0);
+        s.maxs=Math.max(+s.maxs||0,+p.max_streak||0);
+        s.streak=Math.max(+s.streak||0,+p.streak||0);
+        s.days=Array.from(new Set((s.days||[]).concat(p.activity_dates||[]))).sort().slice(-365);
+        s.last=[s.last,p.last_activity].filter(Boolean).sort().pop()||'';
+        (p.completed_lessons||[]).forEach(x=>{const i=x.indexOf(':');if(i>0){const lang=x.slice(0,i),id=x.slice(i+1);s.done[lang]=s.done[lang]||[];if(s.done[lang].indexOf(id)<0)s.done[lang].push(id)}});
+        s.miss=s.miss||{};
+        Object.keys(p.miss||{}).forEach(k=>{s.miss[k]=s.miss[k]||{};Object.keys(p.miss[k]||{}).forEach(w=>s.miss[k][w]=(+s.miss[k][w]||0)+(+p.miss[k][w]||0))});
+        if(p.td&&p.td.d===date()){s.td=s.td||{d:date(),x:0};if(s.td.d!==date())s.td={d:date(),x:0};s.td.x+=(+p.td.x||0)}
+      }
+      else if(e.event_type==='xp_earned')s.xp=(+s.xp||0)+(+p.amount||0);
       else if(e.event_type==='daily_xp_earned'&&e.local_date===date()){s.td=s.td||{d:date(),x:0};if(s.td.d!==date())s.td={d:date(),x:0};s.td.x+=+p.amount||0}
       else if(e.event_type==='gems_earned'){
         s.gems=(+s.gems||0)+(+p.amount||0);
