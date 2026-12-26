@@ -74,6 +74,7 @@
     busy=true;
     try{
       const s=stateFn(),m=read(),user=session.user.id,device=m.device||(m.device=uid());
+      let importedGuest=false;
       m.seen=m.seen||[];m.outbox=m.outbox||[];
       const snapKey='snapshot:'+user+':'+device;
       let rows=await window.LQAuth.readProgressEvents();
@@ -84,6 +85,7 @@
         const importId=m[importKey]||(m[importKey]=uid());
         write(m);
         await window.LQAuth.importGuestProgress(importId,snapshot(s,device));
+        importedGuest=true;
         m[snapKey]='guest-import:'+importId;
         write(m);
       }
@@ -98,6 +100,13 @@
       }
       rows=await window.LQAuth.readProgressEvents();
       const fresh=rows.filter(e=>(m.seen||[]).indexOf(e.event_id)<0);
+      if(importedGuest){
+        // Rebuild from the account ledger plus the one-time import event.
+        // The current in-memory state is the guest copy, so clear progress
+        // counters first to avoid counting the imported guest snapshot twice.
+        s.xp=0;s.gems=0;s.fz=0;s.calls=0;s.best=0;s.streak=0;s.maxs=0;s.last='';
+        s.days=[];s.done={};s.miss={};s.eventClaims=[];s.td={d:'',x:0};
+      }
       if(fresh.length){applyEvents(s,fresh,m);localStorage.setItem('lq',JSON.stringify(s));write(m)}
       m['baseline:'+user]=clone(s);write(m);
       if(window.LQSync&&window.LQSync.onRemote)window.LQSync.onRemote(s);
