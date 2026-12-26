@@ -80,9 +80,12 @@
       if(!m[snapKey]&&!rows.some(e=>e.event_type==='legacy_snapshot')){
         const e=event('legacy_snapshot',snapshot(s,device));queue(m,e);m[snapKey]=e.event_id;write(m);
       }else if(!m[snapKey]&&rows.some(e=>e.event_type==='legacy_snapshot')&&hasProgress(s)){
-        paused=true;
-        console.warn('Lingo Quest sync paused: this device has separate guest progress. It was kept locally and was not merged automatically.');
-        return;
+        const importKey='guest_import:'+user;
+        const importId=m[importKey]||(m[importKey]=uid());
+        write(m);
+        await window.LQAuth.importGuestProgress(importId,snapshot(s,device));
+        m[snapKey]='guest-import:'+importId;
+        write(m);
       }
       try{await flush(m)}catch(uploadError){
         // A concurrent first login can win the one-baseline index. Never retry
