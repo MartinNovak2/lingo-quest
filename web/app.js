@@ -86,7 +86,7 @@ ${configNote}
 }
 async function authAction(kind){
 if(!window.LQAuth||authBusy)return;
-authBusy=true;go('account');
+authBusy=true;
 try{
 if(kind==='signup'){
 const email=($('#auth-email-up')||{}).value||'',password=($('#auth-pass-up')||{}).value||'';
