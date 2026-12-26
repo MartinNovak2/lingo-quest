@@ -1,7 +1,4 @@
-/* Lingo Quest account authentication.
- * Uses only the public publishable key. Guest progress remains in localStorage.
- * Cloud progress sync is intentionally gated until the reviewed DB migration is deployed.
- */
+/* Lingo Quest authentication and progress-event transport. Public key only. */
 (function () {
   const config = window.LQ_SUPABASE_CONFIG || {};
   let client = null;
@@ -18,6 +15,18 @@
       return result.data.session;
     },
     onChange: function (fn) { listeners.push(fn); },
+    readProgressEvents: async function () {
+      if (!client) throw new Error('Account connection is not ready.');
+      const result = await client.from('progress_events').select('event_id,event_type,occurred_at,local_date,payload').order('occurred_at', { ascending: true });
+      if (result.error) throw result.error;
+      return result.data || [];
+    },
+    insertProgressEvents: async function (events) {
+      if (!client) throw new Error('Account connection is not ready.');
+      if (!events || !events.length) return;
+      const result = await client.from('progress_events').upsert(events, { onConflict: 'event_id', ignoreDuplicates: true });
+      if (result.error) throw result.error;
+    },
     signUp: async function (email, password) {
       if (!client) throw new Error(initError || 'Cloud sign-in is not configured yet.');
       const result = await client.auth.signUp({ email: email, password: password });
