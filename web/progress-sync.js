@@ -83,7 +83,15 @@
         const importKey='guest_import:'+user;
         const importId=m[importKey]||(m[importKey]=uid());
         write(m);
-        await window.LQAuth.importGuestProgress(importId,snapshot(s,device));
+        try {
+          await window.LQAuth.importGuestProgress(importId,snapshot(s,device));
+        } catch (importError) {
+          // Never continue syncing against an account baseline if the one-time
+          // guest import could not be confirmed. Keep the guest state local.
+          paused=true;
+          console.warn('Lingo Quest guest import paused to protect local progress:',importError&&importError.message||importError);
+          return;
+        }
         m[snapKey]='guest-import:'+importId;
         write(m);
       }
