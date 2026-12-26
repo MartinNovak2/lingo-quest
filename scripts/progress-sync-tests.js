@@ -12,6 +12,7 @@ function client(rows) {
     rows,
     setFailAfterCommit() { failAfterCommit = true; },
     async readProgressEvents() { return this.rows.slice().sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)); },
+    async importGuestProgress() { throw new Error('simulated guest import failure'); },
     async insertProgressEvents(events) {
       for (const e of events) {
         if (e.event_type === 'legacy_snapshot' && this.rows.some(x => x.event_type === 'legacy_snapshot')) {
@@ -61,7 +62,8 @@ const empty = () => ({lang:'ja',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done
   ok(pulled.eventClaims.includes('daily-lesson-2026-12-26'), 'clean device restores event reward claim state');
   ok(db.rows.filter(e=>e.event_type==='legacy_snapshot').length===1, 'second device does not create another baseline');
 
-  // Independent guest progress on another device is never silently overwritten.
+  // If the one-time guest import cannot be confirmed, local progress is retained and sync pauses.
+
   const guest=boot(db,Object.assign(empty(),{xp:40,gems:12,done:{ja:['a1']}}));
   await guest.sync.setSession({user:{id:'test-user'}});
   await guest.sync.onSave(JSON.parse(guest.w.localStorage.getItem('lq')));
