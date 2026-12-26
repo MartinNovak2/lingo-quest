@@ -4,7 +4,7 @@ const fm=(a,f)=>a.reduce((r,x)=>r.concat(f(x)),[]);
 let norm;
 try{const a=new RegExp('\\p{M}','gu'),b=new RegExp('[^\\p{L}\\p{N}]','gu');norm=s=>s.normalize('NFD').replace(a,'').toLowerCase().replace(b,'')}
 catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.,!?;:'"\u2019\u00bf\u00a1\u3001\u3002\uff0c\uff01\uff1f\u2026-]/g,'')}
-(()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.remove()})();
+(()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.innerHTML=`<i style='height:1px'></i><i style='height:1px'></i>`;document.body.appendChild(d);if(d.scrollHeight!=3)document.documentElement.className+=' nogap';d.style.display='grid';d.style.gridTemplateColumns='1fr';if(d.scrollHeight!=3)document.documentElement.className+=' nogridgap';d.remove()})();
 let accountSession=null,authBusy=false,authInitDone=false;
 if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(T=='me'||T=='account')go(T)});
 let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0},Q={},C={},ip=null,T='learn';
