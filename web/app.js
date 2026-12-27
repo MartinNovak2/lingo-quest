@@ -57,9 +57,9 @@ function mascot(m){const c=m=='cheer',s=m=='sad',K='#10233f';return`<svg viewBox
 function confetti(){const e=['🎉','⭐','✨','🌸','🍎','🎈'];let h='';for(let i=0;i<26;i++)h+=`<span style='left:${Math.random()*96}%;animation-delay:${Math.random()*.9}s'>${e[i%6]}</span>`;const d=document.createElement('div');d.className='cf';d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
 
 /* ---------- tabs ---------- */
-const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['events','🎁','Events'],['call','📹','Call'],['me','👤','Me']];
+const TB=[['learn','🏠','Learn'],['practice','🎯','Practice'],['translate','🌐','Translate'],['events','🎁','Events'],['call','📹','Call'],['me','👤','Me']];
 function go(t){stop();Q={};if(t)T=t;if(T=='account'&&window.LQAuth&&!authInitDone){window.LQAuth.init().then(s=>{accountSession=s;authInitDone=true;if(T=='account')go('account')});}const live2=T=='call'&&C.st=='live';
-app({learn,practice,events,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
+app({learn,practice,translate:translator,events,call:callv,me,account:accountPage}[T]()+(live2?'':`<nav class='tabs'>${TB.map(([k,e,n])=>`<button class='${k==T?'on':''}' data-a='tab' data-v='${k}'><b>${e}</b>${n}</button>`).join('')}</nav>`));
 if(T=='call')attach()}
 function learn(){const l=L[S.lang],lv=Math.floor(S.xp/100)+1,tx=todayXp(),p=Math.min(100,Math.round(tx/S.goal*100));
 return`<div class='top' style='margin-bottom:0'><h1 style='flex:1'>Lingo Quest</h1><button class='chip' data-a='langs'>${l.f} ${l.n} ▾</button></div>${hero()}<div class='goal'><div class='ring' style='--p:${p}'><span>${p>=100?'✅':'🎯'}</span></div><div><b>Daily goal</b><br><small style='color:var(--mute)'>${tx} / ${S.goal} XP today · Level ${lv}</small></div></div><div class='stats'><div>🔥<b>${live()}</b><small>day streak</small></div><div>💎<b>${S.gems}</b><small>gems</small></div><div>⭐<b>${S.xp}</b><small>total XP</small></div></div>${path()}`}
@@ -106,6 +106,23 @@ async function claimEvent(id,reward){
  go('events');
 }
 
+function translator(){
+const languages=[['en','English'],...Object.entries(L).map(([k,v])=>[k,v.n])];
+const options=languages.map(([k,n])=>'<option value="'+k+'" '+(k==='en'?'selected':'')+'>'+n+'</option>').join('');
+const targets=Object.entries(L).map(([k,v])=>'<option value="'+k+'" '+(k===S.lang?'selected':'')+'>'+v.n+'</option>').join('');
+return '<h1>Translate 🌐</h1><p class="sub">Translate text between languages using free services. No API key or payment card required.</p><div class="sk"><label for="lq-source">From</label><select id="lq-source">'+options+'</select><label for="lq-target">To</label><select id="lq-target">'+targets+'</select><label for="lq-input">Text to translate</label><textarea id="lq-input" rows="5" maxlength="400" placeholder="Type or paste text here (max. 400 characters)"></textarea><button class="big" id="lq-translate" data-a="translate">Translate</button><div id="lq-result" class="auth-note" aria-live="polite">Your translation will appear here.</div></div><p class="sub">Lingo Quest tries LibreTranslate first and MyMemory if needed. Free public services can have usage limits or temporary downtime.</p>';
+}
+async function translateNow(){
+const input=$('#lq-input'),from=$('#lq-source'),to=$('#lq-target'),button=$('#lq-translate'),out=$('#lq-result');
+if(!input||!from||!to||!button||!out)return;
+const text=input.value.trim();if(!text)return toast('Enter some text to translate.');
+if(from.value===to.value)return toast('Choose two different languages.');
+if(!window.LQTranslate)return toast('Translation service is not loaded. Refresh and try again.');
+button.disabled=true;button.textContent='Translating…';out.textContent='Trying the free translation services…';
+try{const result=await window.LQTranslate.translate(text,from.value,to.value);out.textContent=result.text+'\n\nTranslated with '+result.provider+'.';}
+catch(e){out.textContent='Translation is temporarily unavailable. Please try again later.';toast(e&&e.message?e.message:'Translation failed.');}
+finally{button.disabled=false;button.textContent='Translate';}
+}
 function me(){const lv=Math.floor(S.xp/100)+1,l=L[S.lang];
 return`<h1>Profile</h1><button class='big alt' data-a='account'>👤 Account · ${accountSession?'Signed in':'Guest mode'}</button><div class='hero'>${mascot('happy')}<div class='bub'>Level ${lv} · ${S.xp} XP · best streak ${S.maxs||0} days</div></div><div class='sk'>${week()}</div><button class='big alt' data-a='langs' style='margin-top:0'>${l.f} ${l.n} · change language</button><h2>Daily goal</h2><div class='row'>${[10,20,30,50].map(g=>`<button class='chip ${g==S.goal?'on':''}' data-a='goal' data-v='${g}'>${g} XP</button>`).join('')}</div><h2>Shop</h2><button class='big alt' data-a='buyfz' style='margin-top:0'>❄️ Streak freeze · 💎 30</button><p class='sub'>You have ${S.fz} (max 2). A freeze saves your streak if you miss one day.</p><h2>Achievements</h2><div class='grid'>${ACH.map(([e,n,f])=>`<div class='badge ${f()?'':'off'}'><i>${e}</i>${n}</div>`).join('')}</div>${ip?`<button class='big alt' data-a='inst'>📲 Install app</button>`:ios?`<p class='sub'>Install: tap Share, then Add to Home Screen.</p>`:''}`}
 function accountPage(){
@@ -261,7 +278,7 @@ function mute(b,k,on,off){const t=C.ms&&C.ms[k]()[0];if(t){t.enabled=!t.enabled;
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-const A={eventclaim:()=>claimEvent(v,+b.dataset.r),account:()=>go('account'),accountback:()=>go('me'),signup:()=>authAction('signup'),signin:()=>authAction('signin'),google:()=>authAction('google'),signout:()=>authAction('signout'),lang:()=>startLanguage(v),langs:picker,langlevel:()=>{Q.self=v;renderLanguageAssessment()},langbegin:()=>{Q.stage='quiz';renderLanguageAssessment()},langanswer:()=>answerLanguageQuestion(+v),langfinish:finishLanguage,langcancel:()=>picker(),tab:()=>go(v),lesson:()=>intro(v),hear:()=>say(Q.ws[v]),hears:()=>speak(J(stoks(+v))),hear2:()=>say(W[+v]),
+const A={eventclaim:()=>claimEvent(v,+b.dataset.r),translate:translateNow,account:()=>go('account'),accountback:()=>go('me'),signup:()=>authAction('signup'),signin:()=>authAction('signin'),google:()=>authAction('google'),signout:()=>authAction('signout'),lang:()=>startLanguage(v),langs:picker,langlevel:()=>{Q.self=v;renderLanguageAssessment()},langbegin:()=>{Q.stage='quiz';renderLanguageAssessment()},langanswer:()=>answerLanguageQuestion(+v),langfinish:finishLanguage,langcancel:()=>picker(),tab:()=>go(v),lesson:()=>intro(v),hear:()=>say(Q.ws[v]),hears:()=>speak(J(stoks(+v))),hear2:()=>say(W[+v]),
 quest:()=>{stop();quest(v)},speed:()=>{stop();speed()},review,sprac,home:()=>go(),inst:()=>{if(ip){ip.prompt();ip=null}go()},
 say:()=>{const q=cur();q.match||(q.sen?speak(J(q.toks)):say(q.w))},
 pick:()=>{Q.mode=='s'?spick(b):grade(cur().o[v]==cur().w,b)},smc:()=>sgrade(cur().o[v]==cur().si,b),cmc:()=>{const q=cur();sgrade(q.o[v]==q.toks[q.bi],b)},
