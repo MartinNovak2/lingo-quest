@@ -59,6 +59,7 @@ function scan(root){
  pump();
 }
 async function translateAttribute(el,a,original){
+ const marker='data-lq-'+a;if(!el.hasAttribute(marker))el.setAttribute(marker,original);
  if(lang==='en'){el.setAttribute(a,original);return}
  const k=key('@'+a+':'+original,lang);if(cache[k]){el.setAttribute(a,cache[k]);return}
  try{
