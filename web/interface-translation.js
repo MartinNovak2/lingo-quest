@@ -28,16 +28,32 @@ function enqueue(n){
  if(cache[k]){n.nodeValue=cache[k];return}
  busy.add(n);queue.push({n,original,k,target:lang});
 }
+async function requestTranslation(text,target){
+ const q=text.trim().slice(0,450);
+ // First provider: MyMemory's public free endpoint.
+ try{
+  const u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair=en|'+encodeURIComponent(target);
+  const r=await fetch(u);if(r.ok){const d=await r.json(),v=d&&d.responseData&&d.responseData.translatedText;
+   if(v&&d.responseStatus===200)return v.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  }
+ }catch(_){}
+ // Second provider: Lingva's public REST API (Google Translate-backed community proxy).
+ // It is keyless, but public instances can be rate-limited or temporarily unavailable.
+ const targetCode=target==='zh-CN'?'zh':target.split('-')[0];
+ for(const host of ['https://lingva.ml','https://translate.igna.wtf']){
+  try{
+   const u=host+'/api/v1/en/'+encodeURIComponent(targetCode)+'/'+encodeURIComponent(q);
+   const r=await fetch(u);if(!r.ok)continue;
+   const d=await r.json();if(d&&typeof d.translation==='string'&&d.translation.trim())return d.translation;
+  }catch(_){}
+ }
+ return null;
+}
 async function translate(item){
  try{
-  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(item.original.trim().slice(0,450))+'&langpair=en|'+encodeURIComponent(item.target);
-  const r=await fetch(url);if(!r.ok)throw Error('translation unavailable');
-  const data=await r.json(),translated=data&&data.responseData&&data.responseData.translatedText;
-  if(translated&&data.responseStatus===200){
-   const value=translated.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-   cache[item.k]=value;item.n.nodeValue=value;save();
-  }
- }catch(_){/* Keep original English text if the free service is unavailable or rate-limited. */}
+  const value=await requestTranslation(item.original,item.target);
+  if(value){cache[item.k]=value;item.n.nodeValue=value;save()}
+ }catch(_){/* Keep original English text if both free services are unavailable. */}
  finally{busy.delete(item.n)}
 }
 async function pump(){
@@ -63,9 +79,8 @@ async function translateAttribute(el,a,original){
  if(lang==='en'){el.setAttribute(a,original);return}
  const k=key('@'+a+':'+original,lang);if(cache[k]){el.setAttribute(a,cache[k]);return}
  try{
-  const u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(original.slice(0,450))+'&langpair=en|'+encodeURIComponent(lang);
-  const r=await fetch(u),d=await r.json(),v=d&&d.responseData&&d.responseData.translatedText;
-  if(v&&d.responseStatus===200){cache[k]=v;el.setAttribute(a,v);save()}
+  const v=await requestTranslation(original,lang);
+  if(v){cache[k]=v;el.setAttribute(a,v);save()}
  }catch(_){}
 }
 function setLanguage(next){
