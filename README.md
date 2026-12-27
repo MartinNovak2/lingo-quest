@@ -5,7 +5,7 @@ A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dep
 ## Download and play
 
 - **[Open Lingo Quest in your browser](https://lingo-quest-app-phi.vercel.app/)**
-- **[Download the Android APK](https://github.com/MartinNovak2/lingo-quest/releases/download/android-debug/app-debug.apk)** — direct-install debug build for testing; not a Google Play release.
+- **[Download the Android APK](https://github.com/MartinNovak2/lingo-quest/releases/download/v1.0.0/app-debug.apk)** — direct-install debug build for testing; not a Google Play release.
 - [View all Android releases](https://github.com/MartinNovak2/lingo-quest/releases)
 
 To install the APK, download it on your Android device and open the downloaded file. Android may ask you to allow installation from your browser or file manager.
