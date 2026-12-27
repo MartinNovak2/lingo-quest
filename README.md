@@ -2,6 +2,14 @@
 
 A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dependency-free static web app (installable as a PWA) that can also be wrapped as an iOS and Android app with Capacitor.
 
+## Download and play
+
+- **[Open Lingo Quest in your browser](https://lingo-quest-app-phi.vercel.app/)**
+- **[Download the Android APK](https://github.com/MartinNovak2/lingo-quest/releases/download/android-debug/app-debug.apk)** — direct-install debug build for testing; not a Google Play release.
+- [View all Android releases](https://github.com/MartinNovak2/lingo-quest/releases)
+
+To install the APK, download it on your Android device and open the downloaded file. Android may ask you to allow installation from your browser or file manager.
+
 ## Features
 
 - **59 languages**, each with 16 beginner words, in a searchable picker. Serbian is available in **both Cyrillic and Latin script**.
