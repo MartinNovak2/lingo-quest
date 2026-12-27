@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build and release Android app
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -54,15 +54,17 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Publish direct APK download
+      - name: Publish Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-debug
-          name: Lingo Quest Android APK
+          tag_name: v1.0.0
+          name: Lingo Quest 1.0.0 — Android
           body: |
-            Direct-install debug APK for Android testing. This is not a Google Play release.
-          prerelease: true
-          make_latest: false
+            Lingo Quest Android 1.0.0.
+
+            This GitHub release provides a directly installable APK. It is not a Google Play Store listing. The APK is built in debug mode and is intended for direct installation/testing.
+          prerelease: false
+          make_latest: true
           files: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
