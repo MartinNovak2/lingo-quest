@@ -10,6 +10,12 @@ A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dep
 
 To install the APK, download it on your Android device and open the downloaded file. Android may ask you to allow installation from your browser or file manager.
 
+### Use Lingo Quest on iPhone or iPad
+
+Open [Lingo Quest](https://lingo-quest-app-phi.vercel.app/) in **Safari** on your iPhone or iPad. Tap **Share**, then **Add to Home Screen**, and confirm. Lingo Quest will appear on your Home Screen and open in its own app-style window.
+
+This is the installable web app (PWA), not a native App Store or TestFlight release. A native iOS release requires an Apple-signed build uploaded through App Store Connect.
+
 ## Features
 
 - **59 languages**, each with 16 beginner words, in a searchable picker. Serbian is available in **both Cyrillic and Latin script**.
