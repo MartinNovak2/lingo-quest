@@ -8,10 +8,25 @@ catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 let accountSession=null,authBusy=false,authInitDone=false;
 if(window.LQAuth)window.LQAuth.onChange(s=>{accountSession=s;if(window.LQSync){window.LQSync.setSession(s);window.LQSync.onSave(S);window.LQSync.onRemote=()=>{if(T)go(T)}}if(T=='me'||T=='account')go(T)});
 let S={lang:'es',xp:0,streak:0,maxs:0,last:'',best:0,days:[],done:{},gems:0,fz:0,goal:20,td:{d:'',x:0},miss:{},calls:0,eventClaims:[]},Q={},C={},ip=null,T='learn';
-try{Object.assign(S,JSON.parse(localStorage.getItem('lq')||'{}'))}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('lq')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))Object.assign(S,saved)}catch(e){}
+// Repair incomplete or malformed saves before the first screen renders.
+if(!S||typeof S!=='object'||Array.isArray(S))S={};
 if(!L[S.lang])S.lang='es';
+if(!S.done||typeof S.done!=='object'||Array.isArray(S.done))S.done={};
+if(!S.days||!Array.isArray(S.days))S.days=[];
+if(!S.miss||typeof S.miss!=='object'||Array.isArray(S.miss))S.miss={};
+if(!Array.isArray(S.eventClaims))S.eventClaims=[];
+if(!S.td||typeof S.td!=='object')S.td={d:'',x:0};
+if(!Number.isFinite(+S.xp))S.xp=0;
+if(!Number.isFinite(+S.gems))S.gems=0;
+if(!Number.isFinite(+S.streak))S.streak=0;
+if(!Number.isFinite(+S.maxs))S.maxs=0;
+if(!Number.isFinite(+S.goal)||+S.goal<=0)S.goal=20;
+if(!Number.isFinite(+S.fz))S.fz=0;
+if(!Number.isFinite(+S.best))S.best=0;
+if(!Number.isFinite(+S.calls))S.calls=0;
 const OLD=['a1','a2','a3','a4','a5','d1','d2','d3'];
-for(const k in S.done)S.done[k]=S.done[k].map(x=>typeof x=='number'?OLD[x]:x).filter(Boolean);
+for(const k in S.done){if(!Array.isArray(S.done[k])){delete S.done[k];continue}S.done[k]=S.done[k].map(x=>typeof x=='number'?OLD[x]:x).filter(Boolean)}
 const save=()=>{try{localStorage.setItem('lq',JSON.stringify(S));if(window.LQSync)window.LQSync.onSave(S)}catch(e){}};
 const ios=!window.Capacitor&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
 const NS={ja:1,zh:1},TTS='speechSynthesis' in window;
