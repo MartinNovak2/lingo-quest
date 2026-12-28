@@ -37,7 +37,7 @@
 .level-option{width:100%;text-align:left;padding:15px;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;transition:transform .16s,border-color .16s,background .16s;animation:languageEnter .3s ease both}
 .level-option b,.level-option small{display:block}
 .level-option small{color:var(--mute);font-size:.82rem;margin-top:3px}
-.level-option.selected{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,var(--card))}
+.level-option.selected{border-color:var(--pri);background:var(--card)}
 .flow-foot{color:var(--mute);font-size:.8rem;text-align:center;margin-top:16px}
 .flow-meter{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 22px}
 .flow-meter i{display:block;height:100%;border-radius:9px;background:var(--pri);transition:width .3s ease}
