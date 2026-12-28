@@ -5,7 +5,7 @@ A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dep
 ## Download and play
 
 - **[Open Lingo Quest in your browser](https://lingo-quest-app-phi.vercel.app/)**
-- **[Download the Android APK](https://github.com/MartinNovak2/lingo-quest/releases/download/v1.0.0/app-debug.apk)** — direct-install debug build for testing; not a Google Play release.
+- **[Download the Android APK](https://github.com/MartinNovak2/lingo-quest/releases/download/v1.1.0/app-debug.apk)** — direct-install debug build for testing; not a Google Play release.
 - [View all Android releases](https://github.com/MartinNovak2/lingo-quest/releases)
 
 To install the APK, download it on your Android device and open the downloaded file. Android may ask you to allow installation from your browser or file manager.
@@ -59,9 +59,9 @@ Store listing text and a privacy-policy template are in `store/`. Apple and Goog
 
 ## Older Android versions
 
-- **This project uses Capacitor 7, which supports Android 6.0 and newer (API 23).** For Android 5.1 (API 22), change the three `@capacitor/*` packages and `@capacitor/cli` in `package.json` to `^6.2.1`. Capacitor 6 targets an older Android SDK than Google Play now asks for, so raise `targetSdkVersion` in `android/variables.gradle` and test carefully. The newest Capacitor (9) needs Android 8.0.
-- The web code is compiled for Chrome 61 and newer WebViews (`npm run build`), and has fallbacks for flexbox `gap`, `aspect-ratio`, `conic-gradient`, safe-area insets and Unicode regular expressions. Only long-established emoji are used so they render on older Android versions.
-- Android System WebView updates through Google Play, so most old phones run a recent engine. A device whose WebView is older than Chrome 61 will not run the app.
+- **The native Android build uses Capacitor 7 and supports Android 6.0+ (API 23+).** Android 5.x is not supported by this Capacitor major version. The web/PWA version can run on older browsers only when their WebView supports the JavaScript features used by the app; the production site now serves a transpiled Chrome 55-compatible bundle for older Android 7-era WebViews.
+- The web code is compiled for Chrome 55 and newer WebViews (`npm run build`), and has fallbacks for flexbox `gap`, `aspect-ratio`, `conic-gradient`, safe-area insets and Unicode regular expressions. Only long-established emoji are used so they render on older Android versions.
+- Android System WebView updates through Google Play, so most old phones run a recent engine. A device whose WebView is older than Chrome 55 may not run all features; update Android System WebView where the device supports it.
 - Video calls need WebRTC, which needs Chrome 56 or newer, and camera and microphone permissions (below).
 
 ## App size
