@@ -12,7 +12,7 @@ const sw = esbuild.transformSync(read('sw.js').replace(/const C='[^']*',A=\[[^\]
 const html = read('index.html').replace(/<link rel='stylesheet'[^>]*>\n?/g, '').replace(/<script src[^>]*><\/script>\n?/g, '')
   .replace('</head>', "<link rel='stylesheet' href='/style.css'>\n</head>").replace('</body>', "<script src='/app.js'></script>\n</body>");
 fs.writeFileSync(out('app.js'), js); fs.writeFileSync(out('style.css'), css); fs.writeFileSync(out('sw.js'), sw); fs.writeFileSync(out('index.html'), html);
-for (const f of ['manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(web(f), out(f));
+for (const f of ['manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'open-source.html']) fs.copyFileSync(web(f), out(f));
 const size = files => files.reduce((n, f) => n + fs.statSync(f).size, 0);
 const br = files => files.reduce((n, f) => n + zlib.brotliCompressSync(fs.readFileSync(f)).length, 0);
 const src = fs.readdirSync(path.join(root, 'web')).filter(f => f != 'vercel.json').map(web), dst = fs.readdirSync(path.join(root, 'dist')).map(out);
