@@ -4,11 +4,11 @@ const root = path.join(__dirname, '..'), web = f => path.join(root, 'web', f), o
 fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
 fs.mkdirSync(path.join(root, 'dist'));
 const read = f => fs.readFileSync(web(f), 'utf8');
-const TARGET = 'chrome61'; // syntax is lowered for old Android WebViews; the app also has runtime fallbacks
+const TARGET = 'chrome55'; // match older Android 7 WebViews; runtime fallbacks cover unsupported CSS/layout features
 const JS = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'supabase-config.js', 'auth.js', 'progress-sync.js', 'translate.js', 'app.js'], CSS = ['style.css', 'style2.css', 'style3.css', 'account.css'];
 const js = esbuild.transformSync(JS.map(read).join('\n'), { minify: true, target: TARGET, charset: 'utf8' }).code;
 const css = esbuild.transformSync(CSS.map(read).join('\n'), { loader: 'css', minify: true, target: TARGET }).code;
-const sw = esbuild.transformSync(read('sw.js').replace(/const C='[^']*',A=\[[^\]]*\]/, "const C='lq-dist',A=['/','/style.css','/auth.js','/progress-sync.js','/app.js','/manifest.webmanifest','/icon-192.png','/icon.svg']"), { minify: true }).code;
+const sw = esbuild.transformSync(read('sw.js').replace(/const C='[^']*',A=\[[^\]]*\]/, "const C='lq-dist-v2',A=['/','/style.css','/app.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon.svg']"), { minify: true }).code;
 const html = read('index.html').replace(/<link rel='stylesheet'[^>]*>\n?/g, '').replace(/<script src[^>]*><\/script>\n?/g, '')
   .replace('</head>', "<link rel='stylesheet' href='/style.css'>\n</head>").replace('</body>', "<script src='/app.js'></script>\n</body>");
 fs.writeFileSync(out('app.js'), js); fs.writeFileSync(out('style.css'), css); fs.writeFileSync(out('sw.js'), sw); fs.writeFileSync(out('index.html'), html);
