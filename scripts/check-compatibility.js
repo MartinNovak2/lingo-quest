@@ -37,5 +37,6 @@ if (css.includes('color-mix(')) throw new Error('Avoid color-mix(), which is una
 
 const manifest = JSON.parse(web('manifest.webmanifest'));
 if (!manifest.start_url || !manifest.scope || !manifest.icons || !manifest.icons.length) throw new Error('PWA manifest is incomplete.');
+if (!build.includes("'open-source.html'")) throw new Error('Static open-source page must be included in the production bundle.');
 
 console.log('Phone compatibility checks passed (Chrome 55 syntax/CSS target and legacy layout fallbacks).');
