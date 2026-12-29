@@ -10,7 +10,7 @@ if (xml.includes('android:scheme="com.example.lingoquest"') && xml.includes('and
   console.log('Lingo Quest sign-in deep link is already registered.');
   process.exit(0);
 }
-const activity = /<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>[\\s\\S]*?<\\/activity>/;
+const activity = /<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>[\s\S]*?<\/activity>/;
 if (!activity.test(xml)) {
   throw new Error('Could not find the Capacitor MainActivity in AndroidManifest.xml.');
 }
