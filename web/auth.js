@@ -21,6 +21,24 @@
       if (result.error) throw result.error;
       return result.data || [];
     },
+    saveGuestProgressBackup: async function (backupKeyHash, payload, expectedRevision) {
+      if (!client) throw new Error('Cloud backup is not ready.');
+      const result = await client.rpc('save_guest_progress_backup', {
+        p_backup_key_hash: backupKeyHash,
+        p_payload: payload,
+        p_expected_revision: expectedRevision || 0
+      });
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    restoreGuestProgressBackup: async function (backupKeyHash) {
+      if (!client) throw new Error('Cloud backup is not ready.');
+      const result = await client.rpc('restore_guest_progress_backup', {
+        p_backup_key_hash: backupKeyHash
+      });
+      if (result.error) throw result.error;
+      return result.data;
+    },
     claimEventReward: async function (eventId, rewardAmount) {
       if (!client) throw new Error('Account connection is not ready.');
       const result = await client.rpc('claim_event_reward', { p_event_id: eventId, p_reward_amount: rewardAmount });
