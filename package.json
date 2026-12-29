@@ -1,6 +1,6 @@
 {
   "name": "lingo-quest",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Learn 59 languages in sections, with full sentences, video calls and Fenn the fox.",
   "private": true,
   "license": "MIT",
@@ -17,7 +17,9 @@
   "dependencies": {
     "@capacitor/android": "^7.6.11",
     "@capacitor/core": "^7.6.11",
-    "@capacitor/ios": "^7.6.11"
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/browser": "^7.0.5"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
