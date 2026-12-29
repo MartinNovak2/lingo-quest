@@ -47,6 +47,8 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+      - name: Register app sign-in callback URL
+        run: node scripts/add-android-deeplink.js
 
       - name: Generate app icons
         run: npm run assets
@@ -61,10 +63,10 @@ jobs:
       - name: Publish Android release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.1
-          name: Lingo Quest 1.2.1 — Android
+          tag_name: v1.2.2
+          name: Lingo Quest 1.2.2 — Android
           body: |
-            Lingo Quest Android 1.2.1.
+            Lingo Quest Android 1.2.2.
 
             This GitHub release provides a directly installable APK. It is not a Google Play Store listing. The APK is built in debug mode and is intended for direct installation/testing.
           prerelease: false
