@@ -74,6 +74,18 @@
     },
     google: async function () {
       if (!client) throw new Error(initError || 'Cloud sign-in is not configured yet.');
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+        const plugins = window.Capacitor.Plugins || {};
+        if (!plugins.Browser || !plugins.App) throw new Error('The app needs an update before Google sign-in can return here.');
+        const result = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: 'com.example.lingoquest://login-callback', skipBrowserRedirect: true }
+        });
+        if (result.error) throw result.error;
+        if (!result.data || !result.data.url) throw new Error('Google did not return a sign-in URL.');
+        await plugins.Browser.open({ url: result.data.url });
+        return result.data;
+      }
       const result = await client.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.href.split('#')[0] }
@@ -90,6 +102,52 @@
   window.LQAuth = api;
 
   let initPromise = null;
+
+  const NATIVE_AUTH_REDIRECT = 'com.example.lingoquest://login-callback';
+  let nativeDeepLinksReady = false;
+
+  async function completeNativeOAuth(url) {
+    if (!client || !url || url.indexOf(NATIVE_AUTH_REDIRECT) !== 0) return;
+    const parsed = new URL(url);
+    const fragment = new URLSearchParams((parsed.hash || '').replace(/^#/, ''));
+    const error = parsed.searchParams.get('error_description') || fragment.get('error_description');
+    if (error) throw new Error(decodeURIComponent(error.replace(/\+/g, ' ')));
+    const code = parsed.searchParams.get('code');
+    if (code) {
+      const result = await client.auth.exchangeCodeForSession(url);
+      if (result.error) throw result.error;
+    } else {
+      const accessToken = fragment.get('access_token');
+      const refreshToken = fragment.get('refresh_token');
+      if (accessToken && refreshToken) {
+        const result = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+        if (result.error) throw result.error;
+      }
+    }
+    const browser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+    if (browser && typeof browser.close === 'function') {
+      try { await browser.close(); } catch (_) {}
+    }
+  }
+
+  function setupNativeDeepLinks() {
+    if (nativeDeepLinksReady || !window.Capacitor || typeof window.Capacitor.isNativePlatform !== 'function' || !window.Capacitor.isNativePlatform()) return;
+    const app = window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!app || typeof app.addListener !== 'function') return;
+    nativeDeepLinksReady = true;
+    app.addListener('appUrlOpen', function (event) {
+      completeNativeOAuth(event && event.url).catch(function (error) {
+        console.error('Google sign-in callback failed:', error);
+      });
+    });
+    if (typeof app.getLaunchUrl === 'function') {
+      app.getLaunchUrl().then(function (launch) {
+        if (launch && launch.url) return completeNativeOAuth(launch.url);
+      }).catch(function (error) {
+        console.error('Could not inspect app launch URL:', error);
+      });
+    }
+  }
 
   function loadSdk() {
     if (window.supabase && window.supabase.createClient) return Promise.resolve();
@@ -115,9 +173,10 @@
         return null;
       }
       client = window.supabase.createClient(config.url, config.publishableKey, {
-        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, flowType: 'pkce' }
       });
       api.configured = true;
+      setupNativeDeepLinks();
       client.auth.onAuthStateChange(function (_event, session) {
         listeners.slice().forEach(function (fn) {
           try { fn(session); } catch (e) { console.error(e); }
