@@ -1,11 +1,11 @@
 # Lingo Quest
 
-A Duolingo-style language-learning app with a fox mascot named Fenn. It is a dependency-free static web app (installable as a PWA) that can also be wrapped as an iOS and Android app with Capacitor.
+A multilingual, game-style language-learning app with Fenn the fox. It is a static web app (installable as a PWA) that can also be wrapped as iOS and Android apps with Capacitor.
 
 ## Download and play
 
 - **[Open Lingo Quest in your browser](https://lingo-quest-app-phi.vercel.app/)**
-- **[Download the Android APK](https://github.com/MartinNovak2/lingo-quest/releases/download/v1.1.0/app-debug.apk)** — direct-install debug build for testing; not a Google Play release.
+- **[View Android releases](https://github.com/MartinNovak2/lingo-quest/releases)** — direct-install test builds; not Google Play releases.
 - [View all Android releases](https://github.com/MartinNovak2/lingo-quest/releases)
 
 To install the APK, download it on your Android device and open the downloaded file. Android may ask you to allow installation from your browser or file manager.
@@ -19,14 +19,14 @@ This is the installable web app (PWA), not a native App Store or TestFlight rele
 ## Features
 
 - **59 languages**, each with 16 beginner words, in a searchable picker. Serbian is available in **both Cyrillic and Latin script**.
-- **Course in sections**, the same structure for every language:
+- **Starter courses** for every language, with 16 words, plus:
   1. **Basics:** four word lessons and a checkpoint (multiple choice, listening, typing)
   2. **Recall:** the same words again with typing, dictation and match-the-pairs, plus a checkpoint
   3. **Mastery:** mixed lessons with fewer hints and a final boss with only 2 hearts
   4. **Sentences** (Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean, Mandarin): 24 sentences with sentence building, listening, fill-in-the-blank and multiple choice
   5. **Numbers and colors** (the same nine languages)
 - **Hearts, XP, levels, daily goal, day streaks, gems and streak freezes**, plus achievements
-- **Practice tab:** review the words you miss, a 30-second speed round and sentence practice
+- **Practice tab:** prioritised review of missed words, a 30-second speed round and sentence practice where sentence content is available\n- **Translation lab:** translate between your chosen native language and current learning language using free community translation providers
 - **Video calls:** start a call, share a 6-character code and practice speaking with a friend (peer to peer, see below)
 - Works offline (except calls), no account, no ads
 
