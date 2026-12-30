@@ -48,14 +48,14 @@ for (const k of ['es', 'sl']) ok(play(boot({ lang: k }, false), 'b1') === 'Lesso
 for (const k of ['es', 'ja', 'zh', 'ko', 'ru', 'de', 'sl', 'sr', 'srl']) {
   const t = boot({ lang: k });
   const ids = JSON.parse(t.ev('JSON.stringify(flat().map(l=>l.id))'));
-  ok(ids.length === (sup.includes(k) ? 25 : k==='sl' ? 34 : 14), `${k}: ${ids.length} lessons`);
+  ok(ids.length === (sup.includes(k) ? 25 : k==='sl' ? JSON.parse(t.ev("JSON.stringify(14+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")) : 14), `${k}: ${ids.length} lessons`);
   for (const id of ids) { ok(play(t, id) === 'Lesson complete!', `${k}: course lesson ${id}`); t.ev('go()'); }
   ok(t.d.querySelectorAll('.node.done').length === ids.length, k + ': all lessons marked done');
 }
 console.log('full course played for 9 languages');
 // 3. structure, locking, migration
 const s1 = boot({ lang: 'sl' }), s2 = boot({ lang: 'es' });
-ok(s1.d.querySelectorAll('.sech').length === 7 && s1.d.querySelectorAll('.node').length === 34, 'sl: 3 sections, 14 lessons');
+ok(s1.d.querySelectorAll('.sech').length === 3+Math.ceil(JSON.parse(s1.ev('SL_WORDS.length'))/25) && s1.d.querySelectorAll('.node').length === JSON.parse(s1.ev("JSON.stringify(14+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")), 'sl: 3 sections, 14 lessons');
 ok(s2.d.querySelectorAll('.sech').length === 5 && s2.d.querySelectorAll('.node').length === 25, 'es: 5 sections, 25 lessons');
 ok(s2.d.querySelectorAll('.node.lock').length === 24, 'es: only the first lesson is unlocked');
 const m = boot({ lang: 'es', done: { es: [0, 1, 2, 3, 4, 5] } });
