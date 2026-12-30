@@ -28,7 +28,7 @@ This is the installable web app (PWA), not a native App Store or TestFlight rele
 - **Hearts, XP, levels, daily goal, day streaks, gems and streak freezes**, plus achievements
 - **Practice tab:** prioritised review of missed words, a 30-second speed round and sentence practice where sentence content is available\n- **Translation lab:** translate between your chosen native language and current learning language using free community translation providers
 - **Video calls:** start a call, share a 6-character code and practice speaking with a friend (peer to peer, see below)
-- Works offline (except calls), no account, no ads
+- Lessons and saved progress work offline; translation, account sync and video calls need an internet connection. No account is required to start.
 
 ## Run it
 
