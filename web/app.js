@@ -76,8 +76,8 @@ if(sup()){
 c.push({t:'Sentences',e:'💬',d:'Build and complete full sentences',ls:[0,4,8,12,16,20].map((a,i)=>({id:'d'+(i+1),t:'Sentences '+(i+1),e:'💬',s:[a,a+1,a+2,a+3],k:'sent'})).concat({id:'d7',t:'Checkpoint',e:'⭐',s:null,n:6,k:'sent',chk:1})});
 const N=[16,17,18,19,20,21,22,23,24,25];
 c.push({t:'Numbers and colors',e:'🎨',d:'Count and describe things',ls:[{id:'e1',t:'Numbers 1 to 5',e:'🔢',w:N.slice(0,5),k:'easy'},{id:'e2',t:'Colors',e:'🎨',w:N.slice(5),k:'easy'},{id:'e3',t:'Mixed practice',e:'🔀',w:N,k:'recall'},{id:'e4',t:'Checkpoint',e:'🏅',w:N,k:'master',chk:1}]})}
-if(S.lang==='sl'&&typeof SL_EXTRA_START==='number'){
-const extra=SL_EXTRA.map((_,i)=>SL_EXTRA_START+i);
+if(S.lang==='sl'&&Array.isArray(SL_WORDS)){
+const extra=SL_WORDS.slice();
 for(let start=0,unit=1;start<extra.length;start+=25,unit++){
 const part=extra.slice(start,start+25);
 c.push({t:'Slovenian · Unit '+unit,e:'🇸🇮',d:'Reviewed everyday Slovenian words and expressions',ls:Array.from({length:Math.ceil(part.length/5)},(_,i)=>({id:'sl'+(start/5+i+1),t:'Words '+(i+1),e:'📘',w:part.slice(i*5,i*5+5),k:'easy'}))});
