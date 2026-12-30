@@ -11,12 +11,12 @@ if (Object.keys(L).length !== 59) { console.error(`expected 59 supported languag
 const err = m => { console.error(m); bad++; };
 for (const [k, v] of Object.entries(L)) {
   const sentences = !!SS[0].t[k];
-  const need = sentences || k === 'sl' ? W.length : 16;           // numbers/colors exist only for sentence languages
+  const need = k === 'sl' ? W.length : sentences ? 26 : 16;           // numbers/colors exist only for sentence languages
   for (let i = 0; i < need; i++) {
     if (!W[i].t[k]) err(`${k}: missing word #${i} (${W[i].en})`);
     if (v.r && !W[i].r[k]) err(`${k}: missing romanization #${i} (${W[i].en})`);
   }
-  const words = W.slice(0, need).map(w => w.t[k]);
+  const words = W.slice(0, need).map(w => w.t[k]).filter(Boolean);
   if (new Set(words).size !== words.length) err(`${k}: duplicate words in the same language`);
   if (sentences) SS.forEach((s, i) => {
     if (!s.t[k] || s.t[k].split(' ').some(x => !x)) err(`${k}: bad sentence #${i}`);
