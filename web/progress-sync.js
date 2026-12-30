@@ -13,7 +13,7 @@
   let stateFn=null,busy=false,pending=false,session=null,paused=false;
   const clone=s=>JSON.parse(JSON.stringify(s));
   function hasProgress(s){return !!((+s.xp||0)||(+s.gems||0)||(+s.fz||0)||(+s.calls||0)||(+s.best||0)||(+((s.td||{}).x)||0)||(s.days||[]).length||Object.keys(s.done||{}).some(k=>(s.done[k]||[]).length)||Object.keys(s.miss||{}).some(k=>Object.keys(s.miss[k]||{}).length));}
-  function snapshot(s,device){return{xp_total:Math.max(0,+s.xp||0),gems_balance:Math.max(0,+s.gems||0),completed_lessons:Object.keys(s.done||{}).reduce((a,k)=>a.concat((s.done[k]||[]).map(id=>k+':'+id)),[]),activity_dates:Array.from(new Set((s.days||[]).concat(s.last||[]).filter(Boolean))),speed_best:Math.max(0,+s.best||0),streak:Math.max(0,+s.streak||0),max_streak:Math.max(0,+s.maxs||0),last_activity:s.last||'',daily_goal:+s.goal||20,language:s.lang||'es',device_id:device,freeze_balance:+s.fz||0,miss:s.miss||{},calls:+s.calls||0,td:s.td||{d:'',x:0}}}
+  function snapshot(s,device){return{xp_total:Math.max(0,+s.xp||0),gems_balance:Math.max(0,+s.gems||0),completed_lessons:Object.keys(s.done||{}).reduce((a,k)=>a.concat((s.done[k]||[]).map(id=>k+':'+id)),[]),activity_dates:Array.from(new Set((s.days||[]).concat(s.last||[]).filter(Boolean))),speed_best:Math.max(0,+s.best||0),streak:Math.max(0,+s.streak||0),max_streak:Math.max(0,+s.maxs||0),last_activity:s.last||'',daily_goal:+s.goal||20,language:s.lang||'es',native_language:s.nativeLang||'sl',device_id:device,freeze_balance:+s.fz||0,miss:s.miss||{},calls:+s.calls||0,td:s.td||{d:'',x:0}}}
   function event(type,payload,localDate){
     const userId=session&&session.user&&session.user.id;
     if(!userId)throw new Error('Cannot create a cloud progress event without a signed-in user.');
@@ -45,6 +45,7 @@
       s.fz=Math.max(+s.fz||0,+p.freeze_balance||0);
       s.calls=Math.max(+s.calls||0,+p.calls||0);
       s.goal=+p.daily_goal||s.goal;
+      if(p.native_language)s.nativeLang=p.native_language;
       s.miss=s.miss||{};
       Object.keys(p.miss||{}).forEach(k=>{s.miss[k]=s.miss[k]||{};Object.keys(p.miss[k]||{}).forEach(w=>s.miss[k][w]=Math.max(+s.miss[k][w]||0,+p.miss[k][w]||0))});
       (p.completed_lessons||[]).forEach(x=>{const i=x.indexOf(':');if(i>0){const lang=x.slice(0,i),id=x.slice(i+1);s.done[lang]=s.done[lang]||[];if(s.done[lang].indexOf(id)<0)s.done[lang].push(id)}});
@@ -68,7 +69,7 @@
       else if(e.event_type==='lesson_completed'){s.done[p.language]=s.done[p.language]||[];if(s.done[p.language].indexOf(p.lesson_id)<0)s.done[p.language].push(p.lesson_id)}
       else if(e.event_type==='activity'){s.days=Array.from(new Set((s.days||[]).concat(e.local_date||[]))).sort().slice(-365);s.last=[s.last,e.local_date].filter(Boolean).sort().pop()||'';if(p.streak!==undefined)s.streak=+p.streak||0;if(p.max_streak!==undefined)s.maxs=Math.max(+s.maxs||0,+p.max_streak||0)}
       else if(e.event_type==='speed_round_best')s.best=Math.max(+s.best||0,+p.score||0);
-      else if(e.event_type==='preference_updated'){if(p.key==='language')s.lang=p.value;if(p.key==='daily_goal')s.goal=+p.value||s.goal}
+      else if(e.event_type==='preference_updated'){if(p.key==='language')s.lang=p.value;if(p.key==='native_language')s.nativeLang=p.value;if(p.key==='daily_goal')s.goal=+p.value||s.goal}
       m.seen=(m.seen||[]).concat(e.event_id);
     });
     s.days=s.days||[];s.done=s.done||{};return s;
@@ -136,6 +137,7 @@
       if(diff>0)queue(m,event('word_missed',{language:lang,word_id:String(word),amount:diff}));
     }));
     if(s.lang!==prev.lang)queue(m,event('preference_updated',{key:'language',value:s.lang}));
+    if(s.nativeLang!==prev.nativeLang)queue(m,event('preference_updated',{key:'native_language',value:s.nativeLang}));
     if(s.goal!==prev.goal)queue(m,event('preference_updated',{key:'daily_goal',value:s.goal}));
     m[key]=clone(s);write(m);if(busy){pending=true;return}return sync();
   }
