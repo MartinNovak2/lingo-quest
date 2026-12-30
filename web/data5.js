@@ -1,7 +1,7 @@
 // Slovenian course additions reviewed with the learner. Loaded after data4.js.
 // Each entry keeps a short example for future phrase lessons; alternatives are accepted answers.
 const SL_EXTRA=[
-['goodbye','Nasvidenje','Nasvidenje, se vidimo!'],['please','Prosim','Prosim, pomagaj mi.'],['good morning','Dobro jutro','Dobro jutro vsem!'],['good evening','Dober večer','Dober večer, kako ste?'],['sorry','Oprosti','Oprosti, zamudil sem.'],['excuse me','Oprostite','Oprostite, kje je postaja?'],["you’re welcome",'Ni za kaj','Hvala! – Ni za kaj.'],['good night','Lahko noč','Lahko noč, se vidimo jutri.'],['how are you?','Kako si?','Živjo, kako si?'],
+['yes','Da','Da, razumem.'],['no','Ne','Ne, hvala.'],['goodbye','Nasvidenje','Nasvidenje, se vidimo!'],['please','Prosim','Prosim, pomagaj mi.'],['good morning','Dobro jutro','Dobro jutro vsem!'],['good evening','Dober večer','Dober večer, kako ste?'],['sorry','Oprosti','Oprosti, zamudil sem.'],['excuse me','Oprostite','Oprostite, kje je postaja?'],["you’re welcome",'Ni za kaj','Hvala! – Ni za kaj.'],['good night','Lahko noč','Lahko noč, se vidimo jutri.'],['how are you?','Kako si?','Živjo, kako si?'],
 ['friend','Prijatelj / prijateljica','On je moj prijatelj.'],['family','Družina','Moja družina je velika.'],['house','Hiša','To je moja hiša.'],['school','Šola','Danes grem v šolo.'],['book','Knjiga','Berem zanimivo knjigo.'],
 ['bread','Kruh','Rad jem kruh.'],['milk','Mleko','Pijem mleko.'],['apple','Jabolko','Jem jabolko.'],['coffee','Kava','Zjutraj pijem kavo.'],['tea','Čaj','Rad pijem čaj.'],['juice','Sok','En sok, prosim.'],['cheese','Sir','Jem kruh in sir.'],['egg','Jajce','Za zajtrk jem jajce.'],['soup','Juha','Juha je topla.'],
 ['car','Avto','To je moj avto.'],['bus','Avtobus','Čakam na avtobus.'],['train','Vlak','Vlak prihaja.'],['street','Ulica','Živim v tej ulici.'],['city','Mesto','Ljubljana je lepo mesto.'],
@@ -24,11 +24,13 @@ const SL_EXTRA=[
 ];
 const SL_ALTERNATIVES={
  'yes':['ja'],
+ 'yes':['ja'],
  'pink':['rožnata'],
  'one':['ena','eno'],
  'two':['dve'],
  'three':['trije'],
  'four':['štirje']
 };
+W[0].t.sl='Živjo';W[0].alt=['Zdravo'];
 const SL_WORDS=[];
 SL_EXTRA.forEach(([en,sl,example])=>{if(!W.some(w=>w.en===en)){SL_WORDS.push(W.length);W.push({en,em:'📘',t:{sl},r:{},example,alt:SL_ALTERNATIVES[en]||[]})}});
