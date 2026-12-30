@@ -86,5 +86,7 @@ t6.ev('bump()'); ok(t6.ev('S.streak') === 1, 'streak restarts');
 for (const tab of ['learn', 'practice', 'call', 'me']) { const t = boot(); t.ev(`go('${tab}')`); ok(t.d.querySelector('.tabs'), tab + ': tab bar'); }
 const t7 = boot(); t7.ev("go('me')"); ok(t7.d.querySelectorAll('.badge').length === 8, 'me: 8 achievements');
 t7.ev("go('call')"); ok(/Start a call/.test(t7.d.body.textContent), 'call: idle screen');
+// 9. Multilingual settings and translation lab are available across the full language catalog.
+const native=boot({lang:'es',nativeLang:'sl'});native.ev("go('me')");ok(/Learning from/.test(native.d.body.textContent),'profile exposes native-language setting');native.ev("go('native')");ok(native.d.querySelectorAll('[data-a=nativepick]').length===langs.length,'native-language picker lists every supported language');native.ev("S.nativeLang='de';save();go('translate')");ok(native.d.querySelector('#translation-input')&&/German/.test(native.d.body.textContent)&&/Spanish/.test(native.d.body.textContent),'translation lab uses selected native and target languages');
 console.log(fails ? fails + ' FAILED' : 'All smoke tests passed');
 process.exit(fails ? 1 : 0);
