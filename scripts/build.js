@@ -5,7 +5,7 @@ fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
 fs.mkdirSync(path.join(root, 'dist'));
 const read = f => fs.readFileSync(web(f), 'utf8');
 const TARGET = 'chrome55'; // match older Android 7 WebViews; runtime fallbacks cover unsupported CSS/layout features
-const JS = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'supabase-config.js', 'auth.js', 'progress-sync.js', 'translate.js', 'app.js'], CSS = ['style.css', 'style2.css', 'style3.css', 'account.css'];
+const JS = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'supabase-config.js', 'auth.js', 'progress-sync.js', 'translate.js', 'app.js'], CSS = ['style.css', 'style2.css', 'style3.css', 'account.css'];
 const js = esbuild.transformSync(JS.map(read).join('\n'), { minify: true, target: TARGET, charset: 'utf8' }).code;
 const css = esbuild.transformSync(CSS.map(read).join('\n'), { loader: 'css', minify: true, target: TARGET }).code;
 const sw = esbuild.transformSync(read('sw.js').replace(/const C='[^']*',A=\[[^\]]*\]/, "const C='lq-dist-v3',A=['/','/style.css','/app.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/icon.svg']"), { minify: true }).code;
