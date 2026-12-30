@@ -7,6 +7,7 @@ for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js']) {
 }
 const { L, W, SS } = vm.runInContext('({L, W, SS})', ctx);
 let bad = 0;
+if (Object.keys(L).length !== 59) { console.error(`expected 59 supported language entries, found ${Object.keys(L).length}`); bad++; }
 const err = m => { console.error(m); bad++; };
 for (const [k, v] of Object.entries(L)) {
   const sentences = !!SS[0].t[k];

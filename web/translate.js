@@ -15,7 +15,10 @@ function timedFetch(url,options,ms){
  const timer=setTimeout(()=>controller.abort(),ms||10000);
  return fetch(url,Object.assign({},options,{signal:controller.signal})).finally(()=>clearTimeout(timer));
 }
+const libreCode=code=>code==='srl'?'sr':code;
+const memoryCode=code=>code==='srl'?'sr':code==='zh'?'zh-CN':code;
 async function libre(text,source,target){
+ source=libreCode(source);target=libreCode(target);
  let lastError;
  for(const base of LIBRE){
   try{
@@ -37,7 +40,7 @@ async function myMemory(text,source,target){
  // MyMemory's documented free anonymous allowance is 5,000 characters/day.
  // Keep individual requests below its documented URL-size constraints.
  if(new TextEncoder().encode(text).length>450)throw new Error('Text is too long for the fallback provider.');
- const params=new URLSearchParams({q:text,langpair:source+'|'+target});
+ const params=new URLSearchParams({q:text,langpair:memoryCode(source)+'|'+memoryCode(target)});
  const response=await timedFetch('https://api.mymemory.translated.net/get?'+params.toString(),{
   headers:{'Accept':'application/json'}
  },10000);

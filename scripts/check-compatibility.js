@@ -31,7 +31,7 @@ if (!sw.includes("if(e.request.method!='GET')return")) throw new Error('Service 
 if (!sw.includes("'/icon-512.png'")) throw new Error('Service worker should cache the 512px app icon.');
 const build = fs.readFileSync(path.join(root, 'scripts', 'build.js'), 'utf8');
 if (!build.includes("const TARGET = 'chrome55'")) throw new Error('Native app bundle must target older Android WebViews.');
-if (!build.includes("'lq-dist-v2'")) throw new Error('Built app service-worker cache must be versioned.');
+if (!build.includes("'lq-dist-v3'")) throw new Error('Built app service-worker cache must be versioned.');
 if (build.includes("'/auth.js'") || build.includes("'/progress-sync.js'")) throw new Error('Built service worker must not cache scripts bundled into app.js.');
 if (css.includes('color-mix(')) throw new Error('Avoid color-mix(), which is unavailable in older Android WebViews.');
 
