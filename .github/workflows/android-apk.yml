@@ -50,6 +50,13 @@ jobs:
       - name: Register app sign-in callback URL
         run: node scripts/add-android-deeplink.js
 
+      - name: Render classic Fenn app icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon-only.png
+          rsvg-convert -w 1024 -h 1024 assets/mascot.svg -o assets/icon-foreground.png
+
       - name: Generate app icons
         run: npm run assets
 
