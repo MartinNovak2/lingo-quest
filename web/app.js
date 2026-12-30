@@ -220,7 +220,7 @@ const sentQs=(ids,chk)=>sh(fm(ids,si=>[sk(si,'build'),sk(si,SK[(si+(chk?1:0))%3]
 function build(l){if(l.k=='sent')return sentQs(l.s||sh(SS.map((_,i)=>i)).slice(0,l.n),l.chk);return wordQs(l.w?l.w.map(j=>W[j]):sh(WW()).slice(0,l.n||8),l.k)}
 const start=(li,qs,l)=>{Q={mode:'q',li,qs,i:0,h:l&&l.h||3,c:0,xp:0,ok:0,n:0,chk:l&&l.chk};ask()};
 function quest(id){const l=LK(id);start(id,build(l),l)}
-function review(){const m=Object.keys(S.miss[S.lang]||{}).map(Number);let ws=sh(m).slice(0,8).map(i=>W[i]);if(ws.length<4)ws=ws.concat(sh(WW().filter(w=>ws.indexOf(w)<0)).slice(0,4-ws.length));start(null,wordQs(ws,'recall'))}
+function review(){const m=Object.keys(S.miss[S.lang]||{}).map(Number);m.sort((a,b)=>(+S.miss[S.lang][b]||0)-(+S.miss[S.lang][a]||0));let ws=m.slice(0,8).map(i=>W[i]);if(ws.length<4)ws=ws.concat(sh(WW().filter(w=>ws.indexOf(w)<0)).slice(0,4-ws.length));start(null,wordQs(ws,'recall'))}
 function sprac(){start(null,sentQs(sh(SS.map((_,i)=>i)).slice(0,4)))}
 function ask(){const q=Q.qs[Q.i];if(!q)return finish();Q.pk=[];Q.ms=null;Q.md={};Q.nd=0;Q.me=0;
 app(`<div class='top'><button class='x' data-a='home' aria-label='Quit'>✕</button><div class='bar'><i style='width:${Q.i/Q.qs.length*100}%'></i></div><span>${'❤️'.repeat(Q.h)}</span></div>`+(q.match?mbody(q):q.sen?sbody(q):qbody(q)));
