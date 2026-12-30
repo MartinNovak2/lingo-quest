@@ -8,7 +8,7 @@ function boot(state, tts = true) {
   if (state) dom.window.localStorage.setItem('lq', JSON.stringify(state));
   if (tts) { dom.window.speechSynthesis = { cancel() {}, speak() {} }; dom.window.SpeechSynthesisUtterance = function () {}; }
   const ctx = dom.getInternalVMContext();
-  for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js', 'app.js']) new vm.Script(web(f), { filename: f }).runInContext(ctx);
+  for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'app.js']) new vm.Script(web(f), { filename: f }).runInContext(ctx);
   return { d: dom.window.document, ev: c => vm.runInContext(c, ctx) };
 }
 const OPT = (a, i) => `d.querySelector('[data-a=${a}][data-v="'+(${i})+'"]').click()`;
@@ -48,14 +48,14 @@ for (const k of ['es', 'sl']) ok(play(boot({ lang: k }, false), 'b1') === 'Lesso
 for (const k of ['es', 'ja', 'zh', 'ko', 'ru', 'de', 'sl', 'sr', 'srl']) {
   const t = boot({ lang: k });
   const ids = JSON.parse(t.ev('JSON.stringify(flat().map(l=>l.id))'));
-  ok(ids.length === (sup.includes(k) ? 25 : 14), `${k}: ${ids.length} lessons`);
+  ok(ids.length === (sup.includes(k) ? 25 : k==='sl' ? 34 : 14), `${k}: ${ids.length} lessons`);
   for (const id of ids) { ok(play(t, id) === 'Lesson complete!', `${k}: course lesson ${id}`); t.ev('go()'); }
   ok(t.d.querySelectorAll('.node.done').length === ids.length, k + ': all lessons marked done');
 }
 console.log('full course played for 9 languages');
 // 3. structure, locking, migration
 const s1 = boot({ lang: 'sl' }), s2 = boot({ lang: 'es' });
-ok(s1.d.querySelectorAll('.sech').length === 3 && s1.d.querySelectorAll('.node').length === 14, 'sl: 3 sections, 14 lessons');
+ok(s1.d.querySelectorAll('.sech').length === 7 && s1.d.querySelectorAll('.node').length === 34, 'sl: 3 sections, 14 lessons');
 ok(s2.d.querySelectorAll('.sech').length === 5 && s2.d.querySelectorAll('.node').length === 25, 'es: 5 sections, 25 lessons');
 ok(s2.d.querySelectorAll('.node.lock').length === 24, 'es: only the first lesson is unlocked');
 const m = boot({ lang: 'es', done: { es: [0, 1, 2, 3, 4, 5] } });
