@@ -24,7 +24,6 @@ const SL_EXTRA=[
 ];
 const SL_ALTERNATIVES={
  'yes':['ja'],
- 'yes':['ja'],
  'pink':['rožnata'],
  'one':['ena','eno'],
  'two':['dve'],
@@ -33,4 +32,8 @@ const SL_ALTERNATIVES={
 };
 W[0].t.sl='Živjo';W[0].alt=['Zdravo'];
 const SL_WORDS=[];
-SL_EXTRA.forEach(([en,sl,example])=>{if(!W.some(w=>w.en===en)){SL_WORDS.push(W.length);W.push({en,em:'📘',t:{sl},r:{},example,alt:SL_ALTERNATIVES[en]||[]})}});
+SL_EXTRA.forEach(([en,sl,example])=>{
+const existing=W.find(w=>w.en===en);
+if(existing){existing.t.sl=sl;existing.example=example;existing.alt=SL_ALTERNATIVES[en]||existing.alt||[]}
+else{SL_WORDS.push(W.length);W.push({en,em:'📘',t:{sl},r:{},example,alt:SL_ALTERNATIVES[en]||[]})}
+});
