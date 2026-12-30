@@ -2,7 +2,7 @@
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const ctx = {};
 vm.createContext(ctx);
-for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js']) {
+for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), ctx, { filename: f });
 }
 const { L, W, SS } = vm.runInContext('({L, W, SS})', ctx);
@@ -11,7 +11,7 @@ if (Object.keys(L).length !== 59) { console.error(`expected 59 supported languag
 const err = m => { console.error(m); bad++; };
 for (const [k, v] of Object.entries(L)) {
   const sentences = !!SS[0].t[k];
-  const need = sentences ? W.length : 16;           // numbers/colors exist only for sentence languages
+  const need = sentences || k === 'sl' ? W.length : 16;           // numbers/colors exist only for sentence languages
   for (let i = 0; i < need; i++) {
     if (!W[i].t[k]) err(`${k}: missing word #${i} (${W[i].en})`);
     if (v.r && !W[i].r[k]) err(`${k}: missing romanization #${i} (${W[i].en})`);
