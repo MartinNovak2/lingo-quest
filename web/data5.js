@@ -30,5 +30,5 @@ const SL_ALTERNATIVES={
  'three':['trije'],
  'four':['štirje']
 };
-const SL_EXTRA_START=W.length;
-SL_EXTRA.forEach(([en,sl,example])=>{if(!W.some(w=>w.en===en))W.push({en,em:'📘',t:{sl},r:{},example,alt:SL_ALTERNATIVES[en]||[]})});
+const SL_WORDS=[];
+SL_EXTRA.forEach(([en,sl,example])=>{if(!W.some(w=>w.en===en)){SL_WORDS.push(W.length);W.push({en,em:'📘',t:{sl},r:{},example,alt:SL_ALTERNATIVES[en]||[]})}});
