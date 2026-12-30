@@ -76,6 +76,12 @@ if(sup()){
 c.push({t:'Sentences',e:'💬',d:'Build and complete full sentences',ls:[0,4,8,12,16,20].map((a,i)=>({id:'d'+(i+1),t:'Sentences '+(i+1),e:'💬',s:[a,a+1,a+2,a+3],k:'sent'})).concat({id:'d7',t:'Checkpoint',e:'⭐',s:null,n:6,k:'sent',chk:1})});
 const N=[16,17,18,19,20,21,22,23,24,25];
 c.push({t:'Numbers and colors',e:'🎨',d:'Count and describe things',ls:[{id:'e1',t:'Numbers 1 to 5',e:'🔢',w:N.slice(0,5),k:'easy'},{id:'e2',t:'Colors',e:'🎨',w:N.slice(5),k:'easy'},{id:'e3',t:'Mixed practice',e:'🔀',w:N,k:'recall'},{id:'e4',t:'Checkpoint',e:'🏅',w:N,k:'master',chk:1}]})}
+if(S.lang==='sl'&&typeof SL_EXTRA_START==='number'){
+const extra=SL_EXTRA.map((_,i)=>SL_EXTRA_START+i);
+for(let start=0,unit=1;start<extra.length;start+=25,unit++){
+const part=extra.slice(start,start+25);
+c.push({t:'Slovenian · Unit '+unit,e:'🇸🇮',d:'Reviewed everyday Slovenian words and expressions',ls:Array.from({length:Math.ceil(part.length/5)},(_,i)=>({id:'sl'+(start/5+i+1),t:'Words '+(i+1),e:'📘',w:part.slice(i*5,i*5+5),k:'easy'}))});
+}}
 return c}
 const flat=()=>fm(course(),s=>s.ls),LK=id=>flat().filter(l=>l.id==id)[0];
 const dn=()=>{S.done=S.done||{};return S.done[S.lang]=S.done[S.lang]||[]};
@@ -263,7 +269,7 @@ document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(Q.q.o[j]==Q
 setTimeout(()=>{if(Q.mode=='s'&&Q.t>0)sq();else if(Q.mode=='s')endSpeed()},ok?350:700)}
 function endSpeed(){stop();const nb=Q.s>S.best;if(nb)S.best=Q.s;bump();addXp(Q.s*3);S.gems+=Math.floor(Q.s/3);save();confetti();
 app(`<div class='end'>${mascot('cheer')}<h1>${Q.s} words!</h1><p class='sub'>${nb?'New personal best!':'Your best is '+S.best+'.'} You earned ${Q.s*3} XP and ${Math.floor(Q.s/3)} gems.</p><button class='big' data-a='speed'>Race again</button><button class='big alt' data-a='home'>Back home</button></div>`);Q.mode='x'}
-function check(){const ti=$('#ti');if(!ti||ti.disabled)return;const w=cur().w,v=norm(ti.value);if(!v)return;grade(v==norm(tg(w))||!!(ro(w)&&v==norm(ro(w))))}
+function check(){const ti=$('#ti');if(!ti||ti.disabled)return;const w=cur().w,v=norm(ti.value);if(!v)return;const alts=w.alt||[];grade(v==norm(tg(w))||!!(ro(w)&&v==norm(ro(w)))||alts.some(x=>v==norm(x)))}
 
 /* ---------- video call (PeerJS, loaded only when needed) ---------- */
 const PJ='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js',PH='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
