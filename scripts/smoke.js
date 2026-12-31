@@ -39,7 +39,7 @@ const langs = JSON.parse(boot().ev('JSON.stringify(Object.keys(L))'));
 const sup = JSON.parse(boot().ev('JSON.stringify(Object.keys(L).filter(k=>SS[0].t[k]))'));
 // 1. every language: first lesson of each section (with and without speech support)
 for (const k of langs) {
-  const ids = ['a1', 'b1', 'c1'].concat(sup.includes(k) ? ['d1', 'd7', 'e1', 'e4'] : []);
+  const ids = ['a1', 'b1', 'c1', 'topic1'].concat(sup.includes(k) ? ['d1', 'd7', 'e1', 'e4'] : []);
   for (const id of ids) ok(play(boot({ lang: k }), id) === 'Lesson complete!', `${k}: lesson ${id}`);
 }
 console.log(langs.length + ' languages: first lesson of every section played');
@@ -48,16 +48,16 @@ for (const k of ['es', 'sl']) ok(play(boot({ lang: k }, false), 'b1') === 'Lesso
 for (const k of ['es', 'ja', 'zh', 'ko', 'ru', 'de', 'sl', 'sr', 'srl']) {
   const t = boot({ lang: k });
   const ids = JSON.parse(t.ev('JSON.stringify(flat().map(l=>l.id))'));
-  ok(ids.length === (sup.includes(k) ? 25 : k==='sl' ? JSON.parse(t.ev("JSON.stringify(14+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")) : 14), `${k}: ${ids.length} lessons`);
+  ok(ids.length === (sup.includes(k) ? 31 : k==='sl' ? JSON.parse(t.ev("JSON.stringify(20+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")) : 20), `${k}: ${ids.length} lessons`);
   for (const id of ids) { ok(play(t, id) === 'Lesson complete!', `${k}: course lesson ${id}`); t.ev('go()'); }
   ok(t.d.querySelectorAll('.node.done').length === ids.length, k + ': all lessons marked done');
 }
 console.log('full course played for 9 languages');
 // 3. structure, locking, migration
 const s1 = boot({ lang: 'sl' }), s2 = boot({ lang: 'es' });
-ok(s1.d.querySelectorAll('.sech').length === 3+Math.ceil(JSON.parse(s1.ev('SL_WORDS.length'))/25) && s1.d.querySelectorAll('.node').length === JSON.parse(s1.ev("JSON.stringify(14+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")), 'sl: 3 sections, 14 lessons');
-ok(s2.d.querySelectorAll('.sech').length === 5 && s2.d.querySelectorAll('.node').length === 25, 'es: 5 sections, 25 lessons');
-ok(s2.d.querySelectorAll('.node.lock').length === 24, 'es: only the first lesson is unlocked');
+ok(s1.d.querySelectorAll('.sech').length === 4+Math.ceil(JSON.parse(s1.ev('SL_WORDS.length'))/25) && s1.d.querySelectorAll('.node').length === JSON.parse(s1.ev("JSON.stringify(20+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")), 'sl: 3 sections, 14 lessons');
+ok(s2.d.querySelectorAll('.sech').length === 6 && s2.d.querySelectorAll('.node').length === 31, 'es: 5 sections, 25 lessons');
+ok(s2.d.querySelectorAll('.node.lock').length === 30, 'es: only the first lesson is unlocked');
 const m = boot({ lang: 'es', done: { es: [0, 1, 2, 3, 4, 5] } });
 ok(m.ev("S.done.es.join()") === 'a1,a2,a3,a4,a5,d1', 'old progress migrates to lesson ids');
 // 4. hearts and game over (final boss has 2 hearts)
