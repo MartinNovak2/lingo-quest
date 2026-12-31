@@ -32,5 +32,7 @@ if ! command -v wasm-pack >/dev/null 2>&1; then
 fi
 
 rustup target add wasm32-unknown-unknown
-wasm-pack build lingo-quest-app --release --target web --out-dir dist
+# wasm-pack resolves --out-dir relative to the app crate, so ../dist
+# places the bundle in rust/dist (Vercel's configured output directory).
+wasm-pack build lingo-quest-app --release --target web --out-dir ../dist
 cp index.html dist/index.html
