@@ -113,6 +113,14 @@ for(let start=0,unit=1;start<extra.length;start+=25,unit++){
 const part=extra.slice(start,start+25);
 c.push({t:'Slovenian · Unit '+unit,e:'🇸🇮',d:'Reviewed everyday Slovenian words and expressions',ls:Array.from({length:Math.ceil(part.length/5)},(_,i)=>({id:'sl'+(start/5+i+1),t:'Words '+(i+1),e:'📘',w:part.slice(i*5,i*5+5),k:'easy'}))});
 }}
+// Shared themed vocabulary path: every supported course gets the same expanded structure.
+const themes=[
+ {t:'Greetings and people',e:'👋',d:'Practice introductions and people',ids:[0,1,10,11]},
+ {t:'Food and everyday life',e:'🍎',d:'Learn useful everyday words',ids:[2,3,6,15]},
+ {t:'Home and places',e:'🏠',d:'Talk about familiar places and objects',ids:[7,9,14,13]},
+ {t:'Nature and the world',e:'🌍',d:'Describe the world around you',ids:[8,12,5,4]}
+];
+c.push({t:'Everyday themes',e:'🧭',d:'New themed practice available in every language',ls:themes.map((x,i)=>({id:'topic'+(i+1),t:x.t,e:x.e,w:x.ids.map(n=>W[n]).filter(Boolean),k:'easy'})).concat([{id:'topic5',t:'Everyday themes · Mixed review',e:'🔀',w:W.slice(0,16),k:'recall'},{id:'topic6',t:'Everyday themes · Challenge',e:'🏅',w:W.slice(0,16),k:'master',chk:1}])});
 return c}
 const flat=()=>fm(course(),s=>s.ls),LK=id=>flat().filter(l=>l.id==id)[0];
 const dn=()=>{S.done=S.done||{};return S.done[S.lang]=S.done[S.lang]||[]};
