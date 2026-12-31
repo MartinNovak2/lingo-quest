@@ -1,0 +1,15 @@
+[package]
+name = "lingo-quest-app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lingo-quest-core = { path = "../lingo-quest-core" }
+slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-femtovg"] }
+
+[build-dependencies]
+slint-build = "1.19"
