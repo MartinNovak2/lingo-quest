@@ -1,4 +1,4 @@
-let DEV_MODE=['lingo-quest-liart.vercel.app','lingo-quest-martins-projects-2fc618fc.vercel.app','lingo-quest-git-dev-developer-sandbox-martins-projects-2fc618fc.vercel.app'].includes(location.hostname);const $=s=>document.querySelector(s),app=h=>{$('#app').innerHTML=(DEV_MODE?`<div style="margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#28213f;color:#f6d88c;font-weight:800;text-align:center;font-size:12px;letter-spacing:.08em">🧪 PESKOVNIK ZA RAZVIJALCE · SAMO PRESKUSNI PODATKI</div>`:'')+h};
+let DEV_MODE=['lingo-quest-liart.vercel.app','lingo-quest-martins-projects-2fc618fc.vercel.app','lingo-quest-git-dev-developer-sandbox-martins-projects-2fc618fc.vercel.app'].includes(location.hostname);const $=s=>document.querySelector(s),app=h=>{$('#app').innerHTML=(DEV_MODE?`<div style="margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#28213f;color:#f6d88c;font-weight:800;text-align:center;font-size:12px;letter-spacing:.08em">🧪 DEVELOPER SANDBOX · TEST DATA ONLY</div>`:'')+h};
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const fm=(a,f)=>a.reduce((r,x)=>r.concat(f(x)),[]);
 
