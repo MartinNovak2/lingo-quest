@@ -1,4 +1,4 @@
-import { Button, VerticalBox } from "std-widgets.slint";
+import { Button, VerticalBox, HorizontalBox } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
     title: "Lingo Quest";
@@ -6,35 +6,127 @@ export component MainWindow inherits Window {
     height: 780px;
     background: #f5fbfa;
 
+    in-out property <string> page: "learn";
+    in-out property <string> xp-label: "0 XP";
+    in-out property <string> completed-label: "0 lessons completed";
+    in-out property <string> feedback: "Choose a lesson to begin.";
+    in-out property <string> question: "こんにちは means…";
+    in-out property <string> answer-a: "Good morning";
+    in-out property <string> answer-b: "Hello";
+    in-out property <string> answer-c: "Good night";
+    in-out property <string> lesson-status: "Lesson 1 · Greetings";
+    in-out property <string> language-label: "Japanese → Slovenian";
+    callback open-lesson();
+    callback choose-answer(int);
+    callback go-to(string);
+    callback reset-feedback();
+
     VerticalBox {
-        padding: 20px;
-        spacing: 16px;
-        Text {
-            text: "Lingo Quest";
-            font-size: 30px;
-            font-weight: 800;
-            color: #087f78;
+        padding: 18px;
+        spacing: 12px;
+
+        HorizontalBox {
+            alignment: space-between;
+            Text { text: "Lingo Quest"; font-size: 25px; font-weight: 800; color: #087f78; }
+            Text { text: root.xp-label; color: #8a5a00; font-weight: 700; }
         }
-        Text { text: "Rust edition"; font-size: 18px; color: #355b59; }
-        Rectangle {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 18px;
-            height: 150px;
-            VerticalBox {
-                spacing: 8px;
-                Text { text: "こんにちは"; font-size: 30px; color: #173b39; }
-                Text { text: "Konnichiwa · Hello"; font-size: 16px; color: #526d6b; }
-                Text { text: "Your lessons and progress will appear here."; color: #526d6b; }
+
+        if root.page == "learn": VerticalBox {
+            spacing: 12px;
+            Text { text: root.language-label; color: #526d6b; }
+            Rectangle {
+                background: #ffffff;
+                border-radius: 18px;
+                padding: 16px;
+                height: 142px;
+                VerticalBox {
+                    spacing: 7px;
+                    Text { text: "こんにちは"; font-size: 32px; color: #173b39; }
+                    Text { text: "Konnichiwa · Hello"; font-size: 17px; color: #526d6b; }
+                    Text { text: "Learn useful words, one short lesson at a time."; color: #526d6b; wrap: word-wrap; }
+                }
             }
+            Text { text: "Your learning path"; font-size: 21px; font-weight: 700; }
+            Rectangle {
+                background: #ffffff;
+                border-radius: 14px;
+                padding: 14px;
+                VerticalBox {
+                    spacing: 6px;
+                    Text { text: "🌱 Basics"; font-size: 18px; font-weight: 700; }
+                    Text { text: "Greetings · First words · Everyday phrases"; color: #526d6b; wrap: word-wrap; }
+                    Button { text: "Start lesson"; clicked => { root.open-lesson(); } }
+                }
+            }
+            Rectangle {
+                background: #ffffff;
+                border-radius: 14px;
+                padding: 14px;
+                VerticalBox {
+                    spacing: 6px;
+                    Text { text: "✍️ Practice"; font-size: 18px; font-weight: 700; }
+                    Text { text: "Review words you've already learned."; color: #526d6b; wrap: word-wrap; }
+                    Button { text: "Open practice"; clicked => { root.go-to("practice"); } }
+                }
+            }
+            Text { text: root.completed-label; color: #526d6b; }
         }
-        Button { text: "Start learning"; }
-        Button { text: "Practice"; }
-        Button { text: "My progress"; }
-        Text {
-            text: "Preview only — your progress is safe.";
-            color: #647a78;
-            wrap: word-wrap;
+
+        if root.page == "lesson": VerticalBox {
+            spacing: 12px;
+            Text { text: root.lesson-status; color: #526d6b; }
+            Text { text: "Choose the correct meaning"; font-size: 22px; font-weight: 700; }
+            Rectangle {
+                background: #ffffff;
+                border-radius: 18px;
+                padding: 18px;
+                height: 115px;
+                VerticalBox {
+                    alignment: center;
+                    Text { text: root.question; font-size: 27px; color: #173b39; horizontal-alignment: center; }
+                    Text { text: "こんにちは"; color: #526d6b; horizontal-alignment: center; }
+                }
+            }
+            Button { text: root.answer-a; clicked => { root.choose-answer(0); } }
+            Button { text: root.answer-b; clicked => { root.choose-answer(1); } }
+            Button { text: root.answer-c; clicked => { root.choose-answer(2); } }
+            Text { text: root.feedback; color: #087f78; wrap: word-wrap; }
+            Button { text: "Back to lessons"; clicked => { root.go-to("learn"); } }
+        }
+
+        if root.page == "practice": VerticalBox {
+            spacing: 12px;
+            Text { text: "Practice"; font-size: 24px; font-weight: 700; }
+            Text { text: "Review the vocabulary from your lessons."; color: #526d6b; wrap: word-wrap; }
+            Button { text: "Review greetings"; clicked => { root.open-lesson(); } }
+            Button { text: "Back"; clicked => { root.go-to("learn"); } }
+        }
+
+        if root.page == "progress": VerticalBox {
+            spacing: 12px;
+            Text { text: "My progress"; font-size: 24px; font-weight: 700; }
+            Text { text: root.xp-label; font-size: 28px; color: #087f78; }
+            Text { text: root.completed-label; color: #526d6b; }
+            Button { text: "Back"; clicked => { root.go-to("learn"); } }
+        }
+
+        if root.page == "settings": VerticalBox {
+            spacing: 12px;
+            Text { text: "Settings"; font-size: 24px; font-weight: 700; }
+            Text { text: "Learning language: Japanese"; color: #526d6b; }
+            Text { text: "Interface language: Slovenian"; color: #526d6b; }
+            Text { text: "Language selection and account sync are being migrated."; color: #526d6b; wrap: word-wrap; }
+            Button { text: "Back"; clicked => { root.go-to("learn"); } }
+        }
+
+        Rectangle { background: transparent; vertical-stretch: 1; }
+
+        HorizontalBox {
+            spacing: 6px;
+            Button { text: "Learn"; clicked => { root.go-to("learn"); } }
+            Button { text: "Practice"; clicked => { root.go-to("practice"); } }
+            Button { text: "Progress"; clicked => { root.go-to("progress"); } }
+            Button { text: "Settings"; clicked => { root.go-to("settings"); } }
         }
     }
 }
