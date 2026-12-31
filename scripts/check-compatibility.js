@@ -27,7 +27,7 @@ if (!css.includes('.nogap') || !app.includes("row-gap:1px")) throw new Error('Fl
 if (!css.includes('.nogridgap') || !app.includes("gridTemplateColumns='1fr'")) throw new Error('Grid-gap fallback for older WebViews is missing.');
 if (!css.includes('@supports not (aspect-ratio:3/4)')) throw new Error('Video aspect-ratio fallback is missing.');
 if (!css.includes('@supports not (background:conic-gradient(red,blue))')) throw new Error('Progress-ring fallback is missing.');
-if (!sw.includes("if(e.request.method!='GET')return")) throw new Error('Service worker must ignore non-GET requests.');
+if (!sw.includes("r.method!=='GET'") || !sw.includes("new URL(r.url).origin!==self.location.origin")) throw new Error('Service worker must ignore non-GET and cross-origin requests.');
 if (!sw.includes("'/icon-512.png'")) throw new Error('Service worker should cache the 512px app icon.');
 if (!html.includes("<script src='/data5.js'></script>") || !sw.includes("'/data5.js'")) throw new Error('Latest Slovenian course data must load and be precached.');
 const build = fs.readFileSync(path.join(root, 'scripts', 'build.js'), 'utf8');
