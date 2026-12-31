@@ -47,6 +47,8 @@ if(!L[S.nativeLang])S.nativeLang='sl';
 if(!S.done||typeof S.done!=='object'||Array.isArray(S.done))S.done={};
 if(!S.days||!Array.isArray(S.days))S.days=[];
 if(!S.miss||typeof S.miss!=='object'||Array.isArray(S.miss))S.miss={};
+if(!S.srs||typeof S.srs!=='object'||Array.isArray(S.srs))S.srs={};
+if(!S.srs[S.lang]||typeof S.srs[S.lang]!=='object')S.srs[S.lang]={};
 if(!Array.isArray(S.eventClaims))S.eventClaims=[];
 if(!S.td||typeof S.td!=='object')S.td={d:'',x:0};
 if(!Number.isFinite(+S.xp))S.xp=0;
@@ -138,8 +140,8 @@ app({learn,practice,translate:translationPage,events,call:callv,me,account:accou
 if(T=='call')attach()}
 function learn(){const l=L[S.lang],lv=Math.floor(S.xp/100)+1,tx=todayXp(),p=Math.min(100,Math.round(tx/S.goal*100));
 return`<div class='top' style='margin-bottom:0'><h1 style='flex:1'>Lingo Quest</h1><button class='chip' data-a='langs'>${l.f} ${l.n} ▾</button></div>${hero()}<div class='goal'><div class='ring' style='--p:${p}'><span>${p>=100?'✅':'🎯'}</span></div><div><b>Daily goal</b><br><small style='color:var(--mute)'>${tx} / ${S.goal} XP today · Level ${lv}</small></div></div><div class='stats'><div>🔥<b>${live()}</b><small>day streak</small></div><div>💎<b>${S.gems}</b><small>gems</small></div><div>⭐<b>${S.xp}</b><small>total XP</small></div></div>${path()}<p style='text-align:center;margin:24px 0 90px'><a href='https://github.com/MartinNovak2/lingo-quest' target='_blank' rel='noopener noreferrer' style='color:var(--mute);font-size:13px;text-decoration:none'>Open-source on GitHub ↗</a></p>`}
-function practice(){const n=Object.keys(S.miss[S.lang]||{}).length;
-return`<h1>Practice</h1><p class='sub'>Keep your words fresh.</p><button class='big' data-a='review'>📝 Review weak words${n?' ('+n+')':''}</button><button class='big alt' data-a='speed'>⚡ Speed round: 30 seconds</button>${sup()?`<button class='big alt' data-a='sprac'>💬 Sentence practice</button>`:''}${n?'':`<p class='sub'>No weak words yet. Words you miss will show up here.</p>`}`}
+function practice(){const m=S.miss[S.lang]||{},n=Object.keys(m).length,s=S.srs[S.lang]||{},now=Date.now(),due=Object.values(s).filter(x=>x&&Number(x.due||0)<=now).length;
+return`<h1>Practice</h1><p class='sub'>Short, focused sessions help move words into long-term memory.</p><div class='sk'><b>🧠 Smart review</b><p class='sub' style='margin:6px 0'>${due} words ready to review · ${n} words currently marked for extra practice.</p><button class='big' data-a='review'>📝 Start spaced review${due?' ('+due+' due)':''}</button></div><button class='big alt' data-a='speed'>⚡ Speed round: 30 seconds</button>${sup()?`<button class='big alt' data-a='sprac'>💬 Sentence practice</button>`:''}<p class='sub'>Words you answer correctly return after a longer interval. Missed words come back sooner.</p>`}
 
 function eventDates(){
  const now=new Date(),today=ds(now),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()+(monday.getDay()+6)%7);
@@ -269,7 +271,7 @@ const sentQs=(ids,chk)=>sh(fm(ids,si=>[sk(si,'build'),sk(si,SK[(si+(chk?1:0))%3]
 function build(l){if(l.k=='sent')return sentQs(l.s||sh(SS.map((_,i)=>i)).slice(0,l.n),l.chk);return wordQs(l.w?l.w.map(j=>W[j]):sh(WW()).slice(0,l.n||8),l.k)}
 const start=(li,qs,l)=>{Q={mode:'q',li,qs,i:0,h:l&&l.h||3,c:0,xp:0,ok:0,n:0,chk:l&&l.chk};ask()};
 function quest(id){const l=LK(id);start(id,build(l),l)}
-function review(){const m=Object.keys(S.miss[S.lang]||{}).map(Number);m.sort((a,b)=>(+S.miss[S.lang][b]||0)-(+S.miss[S.lang][a]||0));let ws=m.slice(0,8).map(i=>W[i]);if(ws.length<4)ws=ws.concat(sh(WW().filter(w=>ws.indexOf(w)<0)).slice(0,4-ws.length));start(null,wordQs(ws,'recall'))}
+function review(){const m=S.miss[S.lang]||{},s=S.srs[S.lang]||{},now=Date.now(),due=Object.keys(s).filter(i=>s[i]&&Number(s[i].due||0)<=now).map(Number).filter(i=>W[i]);due.sort((a,b)=>(Number(s[a].due)||0)-(Number(s[b].due)||0)||(+m[b]||0)-(+m[a]||0));const weak=Object.keys(m).map(Number).filter(i=>W[i]).sort((a,b)=>(+m[b]||0)-(+m[a]||0));let ids=[...new Set(due.concat(weak))].slice(0,8),ws=ids.map(i=>W[i]);if(ws.length<4)ws=ws.concat(sh(WW().filter(w=>ws.indexOf(w)<0)).slice(0,4-ws.length));start(null,wordQs(ws,'recall'))}
 function sprac(){start(null,sentQs(sh(SS.map((_,i)=>i)).slice(0,4)))}
 function ask(){const q=Q.qs[Q.i];if(!q)return finish();Q.pk=[];Q.ms=null;Q.md={};Q.nd=0;Q.me=0;
 app(`<div class='top'><button class='x' data-a='home' aria-label='Quit'>✕</button><div class='bar'><i style='width:${Q.i/Q.qs.length*100}%'></i></div><span>${'❤️'.repeat(Q.h)}</span></div>`+(q.match?mbody(q):q.sen?sbody(q):qbody(q)));
@@ -278,7 +280,7 @@ if(q.t=='listen'||q.t=='dict')say(q.w);if(q.t=='blisten')speak(J(q.toks));if($('
 function scoreq(ok){Q.n++;if(ok){Q.ok++;Q.c++;const g=10+Math.min(Q.c-1,5)*2;Q.xp+=g;return g}Q.h--;Q.c=0;return 0}
 const okMsg=g=>'✨ Correct! +'+g+' XP'+(Q.c>2?' · '+Q.c+' in a row':'');
 function fb(ok,msg){const d=document.createElement('div');d.className='fb '+(ok?'good':'bad');d.innerHTML=`<b>${mascot(ok?'cheer':'sad')}<span>${msg}</span></b><button class='big' data-a='next' autofocus>${Q.h<=0?'See results':'Continue'}</button>`;document.body.appendChild(d)}
-function mis(w,d){const m=(S.miss[S.lang]=S.miss[S.lang]||{}),i=W.indexOf(w);m[i]=Math.max(0,(m[i]||0)+d);if(!m[i])delete m[i]}
+function mis(w,d){const m=(S.miss[S.lang]=S.miss[S.lang]||{}),sr=(S.srs[S.lang]=S.srs[S.lang]||{}),i=W.indexOf(w);if(i<0)return;m[i]=Math.max(0,(m[i]||0)+d);if(!m[i])delete m[i];const old=sr[i]||{interval:0,reps:0,due:0};if(d<0){const days=old.interval<=0?1:old.interval===1?3:old.interval===3?7:Math.min(60,Math.round(old.interval*2));sr[i]={interval:days,reps:(old.reps||0)+1,due:Date.now()+days*86400000,last:Date.now()}}else{sr[i]={interval:0,reps:0,due:Date.now(),last:Date.now()}}}
 function grade(ok,pickBtn){const q=cur(),w=q.w,g=scoreq(ok);
 if(ok){say(w);mis(w,-1)}else{Q.qs.push(mk(w,q.t=='type'||q.t=='dict'?q.t:'mc2en'));mis(w,1)}
 document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o&&q.o[j]==w)b.classList.add('good');else if(b==pickBtn)b.classList.add('bad')});
