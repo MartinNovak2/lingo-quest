@@ -1,0 +1,40 @@
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "Lingo Quest";
+    width: 390px;
+    height: 780px;
+    background: #f5fbfa;
+
+    VerticalBox {
+        padding: 20px;
+        spacing: 16px;
+        Text {
+            text: "Lingo Quest";
+            font-size: 30px;
+            font-weight: 800;
+            color: #087f78;
+        }
+        Text { text: "Rust edition"; font-size: 18px; color: #355b59; }
+        Rectangle {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px;
+            height: 150px;
+            VerticalBox {
+                spacing: 8px;
+                Text { text: "こんにちは"; font-size: 30px; color: #173b39; }
+                Text { text: "Konnichiwa · Hello"; font-size: 16px; color: #526d6b; }
+                Text { text: "Your lessons and progress will appear here."; color: #526d6b; }
+            }
+        }
+        Button { text: "Start learning"; }
+        Button { text: "Practice"; }
+        Button { text: "My progress"; }
+        Text {
+            text: "Early migration preview — your existing progress is not changed.";
+            color: #647a78;
+            wrap: word-wrap;
+        }
+    }
+}
