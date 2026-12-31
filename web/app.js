@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s),app=h=>{$('#app').innerHTML=h};
+let DEV_MODE=location.hostname==='lingo-quest-liart.vercel.app';const $=s=>document.querySelector(s),app=h=>{$('#app').innerHTML=(DEV_MODE?`<div style="margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#28213f;color:#f6d88c;font-weight:800;text-align:center;font-size:12px;letter-spacing:.08em">🛠 DEVELOPER SANDBOX · TEST DATA ONLY</div>`:'')+h};
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const fm=(a,f)=>a.reduce((r,x)=>r.concat(f(x)),[]);
 let norm;
@@ -26,9 +26,10 @@ if(!Number.isFinite(+S.goal)||+S.goal<=0)S.goal=20;
 if(!Number.isFinite(+S.fz))S.fz=0;
 if(!Number.isFinite(+S.best))S.best=0;
 if(!Number.isFinite(+S.calls))S.calls=0;
+if(DEV_MODE){S.xp=999999;S.gems=999999;const d=new Date();S.td={d:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),x:999999};try{localStorage.setItem('lq',JSON.stringify(S))}catch(e){}}
 const OLD=['a1','a2','a3','a4','a5','d1','d2','d3'];
 for(const k in S.done){if(!Array.isArray(S.done[k])){delete S.done[k];continue}S.done[k]=S.done[k].map(x=>typeof x=='number'?OLD[x]:x).filter(Boolean)}
-const save=()=>{try{localStorage.setItem('lq',JSON.stringify(S));if(window.LQSync)window.LQSync.onSave(S);scheduleGuestBackup()}catch(e){}};
+const save=()=>{try{if(DEV_MODE){S.xp=999999;S.gems=999999}localStorage.setItem('lq',JSON.stringify(S));if(!DEV_MODE&&window.LQSync)window.LQSync.onSave(S);if(!DEV_MODE)scheduleGuestBackup()}catch(e){}};
 const GUEST_BACKUP_KEY='lq_guest_backup_key_v1',GUEST_BACKUP_REV='lq_guest_backup_rev_v1';
 let guestBackupTimer=null,guestBackupBusy=false,guestBackupPending=false,guestBackupRestoring=false;
 const guestKey=()=>{try{return localStorage.getItem(GUEST_BACKUP_KEY)||''}catch(e){return ''}};
@@ -143,7 +144,7 @@ async function claimEvent(id,reward){
 }
 
 function me(){const lv=Math.floor(S.xp/100)+1,l=L[S.lang];
-return`<h1>Profile</h1><button class='big alt' data-a='account'>👤 Account · ${accountSession?'Signed in':'Guest mode'}</button><div class='hero'>${mascot('happy')}<div class='bub'>Level ${lv} · ${S.xp} XP · best streak ${S.maxs||0} days</div></div><div class='sk'>${week()}</div><button class='big alt' data-a='langs' style='margin-top:0'>${l.f} ${l.n} · change language</button><h2>Learning from</h2><button class='big alt' data-a='nativepicker' style='margin-top:0'>${L[S.nativeLang].f} ${L[S.nativeLang].n} · change native language</button><p class='sub'>Used as your starting language in the translation lab.</p><h2>Daily goal</h2><div class='row'>${[10,20,30,50].map(g=>`<button class='chip ${g==S.goal?'on':''}' data-a='goal' data-v='${g}'>${g} XP</button>`).join('')}</div><h2>Shop</h2><button class='big alt' data-a='buyfz' style='margin-top:0'>❄️ Streak freeze · 💎 30</button><p class='sub'>You have ${S.fz} (max 2). A freeze saves your streak if you miss one day.</p><h2>Achievements</h2><div class='grid'>${ACH.map(([e,n,f])=>`<div class='badge ${f()?'':'off'}'><i>${e}</i>${n}</div>`).join('')}</div>${ip?`<button class='big alt' data-a='inst'>📲 Install app</button>`:ios?`<p class='sub'>Install: tap Share, then Add to Home Screen.</p>`:''}`}
+return`<h1>Profile</h1><button class='big alt' data-a='account'>👤 Account · ${accountSession?'Signed in':'Guest mode'}</button><div class='hero'>${mascot('happy')}<div class='bub'>Level ${lv} · ${S.xp} XP · best streak ${S.maxs||0} days</div></div><div class='sk'>${week()}</div><button class='big alt' data-a='langs' style='margin-top:0'>${l.f} ${l.n} · change language</button><h2>Learning from</h2><button class='big alt' data-a='nativepicker' style='margin-top:0'>${L[S.nativeLang].f} ${L[S.nativeLang].n} · change native language</button><p class='sub'>Used as your starting language in the translation lab.</p><h2>Daily goal</h2><div class='row'>${[10,20,30,50].map(g=>`<button class='chip ${g==S.goal?'on':''}' data-a='goal' data-v='${g}'>${g} XP</button>`).join('')}</div><h2>Shop</h2><button class='big alt' data-a='buyfz' style='margin-top:0'>❄️ Streak freeze · 💎 30</button><p class='sub'>You have ${S.fz} (max 2). A freeze saves your streak if you miss one day.</p><h2>Achievements</h2><div class='grid'>${ACH.map(([e,n,f])=>`<div class='badge ${f()?'':'off'}'><i>${e}</i>${n}</div>`).join('')}</div>${ip?`<button class='big alt' data-a='inst'>📲 Install app</button>`:ios?`<p class='sub'>Install: tap Share, then Add to Home Screen.</p>`:''}${DEV_MODE?`<section style='margin-top:24px;padding:16px;border:2px dashed #9a7bd4;border-radius:18px;background:rgba(125,91,180,.08)'><h2 style='margin-top:0'>🛠 Developer tools</h2><p class='sub'>Isolated test environment. Developer changes do not sync to normal player accounts.</p><div class='stats'><div>💎<b>∞</b><small>Gems</small></div><div>⭐<b>∞</b><small>XP</small></div></div><button class='big' data-a='devgrant'>♾️ Restore 999,999 gems + XP</button><button class='big alt' data-a='devdiag'>Show diagnostics</button><div id='dev-diagnostics' class='sub' style='display:none'>Host: Dev sandbox<br>Storage: local test save<br>Cloud sync: disabled in Dev sandbox<br>Translation adapter: loaded when available</div></section>`:''}`}
 function accountPage(){
 const email=accountSession&&accountSession.user?accountSession.user.email:'';
 const status=accountSession?'<b>Signed in</b><br>'+email:'<b>Guest mode</b><br>Your progress is saved on this device.';
@@ -310,7 +311,7 @@ ml:()=>msel('l',+v,b),mr:()=>msel('r',+v,b),
 tile:()=>{Q.pk.push(+v);sdraw()},unt:()=>{Q.pk.splice(+v,1);sdraw()},
 scheck:()=>{const q=cur();if(Q.pk.length)sgrade(Q.pk.map(i=>q.bank[i]).join('|')==q.toks.join('|'))},check,
 next:()=>{b.closest('.fb').remove();Q.i++;Q.h<=0?finish():ask()},
-goal:()=>{S.goal=+v;save();go()},
+goal:()=>{S.goal=+v;save();go()},devgrant:()=>{if(DEV_MODE){S.xp=999999;S.gems=999999;save();go('me');toast('Developer resources restored.')}},devdiag:()=>{const d=$('#dev-diagnostics');if(d)d.style.display=d.style.display==='none'?'block':'none'},
 buyfz:()=>{if(S.fz>=2)toast('You already have 2 freezes');else if(S.gems<30)toast('You need 30 gems');else{S.gems-=30;S.fz++;save();toast('Streak freeze added');go()}},
 chost:host,cjoin:()=>join($('#cc').value),hang,cidle:()=>{C={};go()},cmic:()=>mute(b,'getAudioTracks','🎤','🔇'),ccam:()=>mute(b,'getVideoTracks','📷','🚫')};
 if(A[a])A[a]()});
