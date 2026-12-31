@@ -7,7 +7,9 @@ for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js']) {
 }
 const { L, W, SS } = vm.runInContext('({L, W, SS})', ctx);
 let bad = 0;
-if (Object.keys(L).length !== 60) { console.error(`expected 60 supported language entries, found ${Object.keys(L).length}`); bad++; }
+const expectedLanguages = vm.runInContext('Object.keys(D).length', ctx);
+if (Object.keys(L).length !== expectedLanguages) { console.error(`expected ${expectedLanguages} supported language entries from D, found ${Object.keys(L).length}`); bad++; }
+if (!L.en) { console.error('English (en) must be present as a supported language'); bad++; }
 const err = m => { console.error(m); bad++; };
 for (const [k, v] of Object.entries(L)) {
   const sentences = !!SS[0].t[k];
