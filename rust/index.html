@@ -7,23 +7,36 @@
   <title>Lingo Quest — Rust Preview</title>
   <style>
     *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#f5fbfa}
-    body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+    body{overflow:hidden}
     canvas{width:100%;height:100%;display:block}
-    #status{position:fixed;inset:auto 16px 16px;text-align:center;color:#526d6b;font:14px system-ui;max-width:calc(100% - 32px)}
+    #status{position:fixed;inset:auto 16px 16px;text-align:center;color:#526d6b;font:14px system-ui;max-width:calc(100% - 32px);pointer-events:none}
+    #status.error{inset:16px 16px auto;padding:12px;background:#fff0ee;border-radius:12px;color:#8b2e25;pointer-events:auto}
   </style>
 </head>
 <body>
   <canvas id="canvas"></canvas>
-  <div id="status" role="status">Loading Lingo Quest Rust preview…</div>
+  <div id="status" role="status">Starting Lingo Quest Rust preview…</div>
   <script type="module">
     const status = document.getElementById("status");
+    function showError(error) {
+      console.error("Lingo Quest Rust preview failed to start:", error);
+      status.className = "error";
+      status.setAttribute("role", "alert");
+      status.textContent = "The Rust preview could not start. Please reload the page. If it keeps happening, send us the browser error details.";
+    }
+
     try {
       const { default: init } = await import("./lingo_quest_app.js");
-      await init();
+      // Slint starts its browser event loop from wasm-bindgen(start).
+      // Do not await init(): Slint's event loop may remain active for the
+      // lifetime of the app, which would leave a permanent loading message.
+      const startup = init();
       status.remove();
+      if (startup && typeof startup.catch === "function") {
+        startup.catch(showError);
+      }
     } catch (error) {
-      console.error("Lingo Quest Rust preview failed to start:", error);
-      status.textContent = "Could not start the Rust preview. Check that WebAssembly is supported and reload the page.";
+      showError(error);
     }
   </script>
 </body>
