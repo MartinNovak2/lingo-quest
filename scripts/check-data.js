@@ -10,6 +10,12 @@ let bad = 0;
 const expectedLanguages = vm.runInContext('Object.keys(D).length + Object.keys(D2).length + 1', ctx);
 if (Object.keys(L).length !== expectedLanguages) { console.error(`expected ${expectedLanguages} supported language entries from D, found ${Object.keys(L).length}`); bad++; }
 if (!L.en) { console.error('English (en) must be present as a supported language'); bad++; }
+const japaneseExtra = vm.runInContext('JA_EXTRA', ctx);
+if (!Array.isArray(japaneseExtra) || japaneseExtra.length < 30) err('Japanese expansion pack must contain at least 30 entries');
+for (const [en, kanji, kana, romaji] of japaneseExtra || []) {
+  const word = W.find(w => w.en === en);
+  if (!word || word.t.ja !== kanji || word.r.ja !== romaji || !kana) err('Japanese expansion entry is incomplete: ' + en);
+}
 const err = m => { console.error(m); bad++; };
 for (const [k, v] of Object.entries(L)) {
   const sentences = !!SS[0].t[k];
