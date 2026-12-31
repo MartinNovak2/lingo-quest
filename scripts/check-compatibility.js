@@ -40,4 +40,7 @@ const manifest = JSON.parse(web('manifest.webmanifest'));
 if (!manifest.start_url || !manifest.scope || !manifest.icons || !manifest.icons.length) throw new Error('PWA manifest is incomplete.');
 if (!build.includes("'open-source.html'")) throw new Error('Static open-source page must be included in the production bundle.');
 
+
+if (!web('interface-i18n.js').includes('count<350') || !web('interface-i18n.js').includes("if(r.type==='childList')")) throw new Error('Dev interface localization must scan full screens and observe dynamic tool output.');
+
 console.log('Phone compatibility checks passed (Chrome 55 syntax/CSS target and legacy layout fallbacks).');
