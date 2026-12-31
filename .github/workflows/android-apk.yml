@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build optimized Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -47,8 +47,12 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
       - name: Register app sign-in callback URL
         run: node scripts/add-android-deeplink.js
+
+      - name: Enable Android code and resource shrinking
+        run: node scripts/optimize-android-gradle.js
 
       - name: Generate app icons
         run: npm run assets
@@ -56,9 +60,16 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build optimized debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+
+      - name: Report APK size
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          du -h "$APK"
+          sha256sum "$APK"
 
       - name: Publish Android release
         uses: softprops/action-gh-release@v2
@@ -68,7 +79,7 @@ jobs:
           body: |
             Lingo Quest Android 2.0.0.
 
-            This GitHub release provides a directly installable APK. It is not a Google Play Store listing. The APK is built in debug mode and is intended for direct installation/testing.
+            Optimized, directly installable APK with Android code and unused-resource shrinking enabled. This is a debug-signed APK for direct installation/testing, not a Google Play production-signed release.
           prerelease: false
           make_latest: true
           files: android/app/build/outputs/apk/debug/app-debug.apk
@@ -76,7 +87,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: lingo-quest-debug-apk
+          name: lingo-quest-optimized-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
