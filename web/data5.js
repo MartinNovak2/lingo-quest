@@ -37,3 +37,52 @@ const existing=W.find(w=>w.en===en);
 if(existing){existing.t.sl=sl;existing.example=example;existing.alt=SL_ALTERNATIVES[en]||existing.alt||[]}
 else{SL_WORDS.push(W.length);W.push({en,em:'📘',t:{sl},r:{},example,alt:SL_ALTERNATIVES[en]||[]})}
 });
+
+
+// Japanese expansion pack: school, travel, food, time and useful adjectives.
+// English is the course gloss; Japanese and romaji are accepted in typing exercises.
+const JA_EXTRA=[
+ ['school','学校','がっこう','gakkō','🏫'],
+ ['teacher','先生','せんせい','sensei','🧑‍🏫'],
+ ['student','学生','がくせい','gakusei','🎒'],
+ ['classroom','教室','きょうしつ','kyōshitsu','📚'],
+ ['room','部屋','へや','heya','🚪'],
+ ['window','窓','まど','mado','🪟'],
+ ['station','駅','えき','eki','🚉'],
+ ['train','電車','でんしゃ','densha','🚆'],
+ ['bus','バス','バス','basu','🚌'],
+ ['ticket','切符','きっぷ','kippu','🎫'],
+ ['airport','空港','くうこう','kūkō','✈️'],
+ ['hotel','ホテル','ホテル','hoteru','🏨'],
+ ['restaurant','レストラン','レストラン','resutoran','🍽️'],
+ ['menu','メニュー','メニュー','menyū','📋'],
+ ['coffee','コーヒー','コーヒー','kōhī','☕'],
+ ['breakfast','朝ごはん','あさごはん','asagohan','🍳'],
+ ['lunch','昼ごはん','ひるごはん','hirugohan','🥪'],
+ ['dinner','晩ごはん','ばんごはん','bangohan','🍱'],
+ ['today','今日','きょう','kyō','📅'],
+ ['tomorrow','明日','あした','ashita','🌅'],
+ ['yesterday','昨日','きのう','kinō','🗓️'],
+ ['now','今','いま','ima','⏰'],
+ ['morning','朝','あさ','asa','🌄'],
+ ['evening','夜','よる','yoru','🌙'],
+ ['help','助けて','たすけて','tasukete','🆘'],
+ ['left','左','ひだり','hidari','⬅️'],
+ ['right','右','みぎ','migi','➡️'],
+ ['straight','まっすぐ','まっすぐ','massugu','⬆️'],
+ ['hot','暑い','あつい','atsui','☀️'],
+ ['cold','寒い','さむい','samui','❄️'],
+ ['delicious','おいしい','おいしい','oishii','😋'],
+ ['expensive','高い','たかい','takai','💴'],
+ ['cheap','安い','やすい','yasui','🏷️'],
+ ['please','お願いします','おねがいします','onegaishimasu','🙏']
+];
+JA_EXTRA.forEach(([en,kanji,kana,romaji,em])=>{
+ const existing=W.find(w=>w.en===en);
+ if(existing){
+   existing.t.ja=kanji;
+   existing.r=existing.r||{};
+   existing.r.ja=romaji;
+   existing.em=existing.em||em;
+ }else W.push({en,em,t:{ja:kanji},r:{ja:romaji}});
+});
