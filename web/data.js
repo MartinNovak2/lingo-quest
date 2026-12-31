@@ -1,6 +1,7 @@
 const EN='hello|thank you|water|apple|cat|dog|bread|house|sun|book|friend|moon|fish|flower|car|tea'.split('|');
 const EM=['👋','🙏','💧','🍎','🐱','🐶','🍞','🏠','☀️','📖','🤝','🌙','🐟','🌸','🚗','🍵'];
 const D={
+en:['English','🇬🇧','en-US',EN.join('|')],
 es:['Spanish','🇪🇸','es-ES','hola|gracias|agua|manzana|gato|perro|pan|casa|sol|libro|amigo|luna|pez|flor|coche|té'],
 fr:['French','🇫🇷','fr-FR','bonjour|merci|eau|pomme|chat|chien|pain|maison|soleil|livre|ami|lune|poisson|fleur|voiture|thé'],
 de:['German','🇩🇪','de-DE','hallo|danke|Wasser|Apfel|Katze|Hund|Brot|Haus|Sonne|Buch|Freund|Mond|Fisch|Blume|Auto|Tee'],
