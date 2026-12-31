@@ -5,7 +5,7 @@ const esbuild = require('esbuild');
 
 const root = path.join(__dirname, '..');
 const web = name => fs.readFileSync(path.join(root, 'web', name), 'utf8');
-const jsFiles = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'supabase-config.js', 'auth.js', 'progress-sync.js', 'app.js'];
+const jsFiles = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'supabase-config.js', 'auth.js', 'progress-sync.js', 'app.js'];
 const cssFiles = ['style.css', 'style2.css', 'style3.css', 'account.css'];
 
 for (const name of jsFiles) {
@@ -29,6 +29,7 @@ if (!css.includes('@supports not (aspect-ratio:3/4)')) throw new Error('Video as
 if (!css.includes('@supports not (background:conic-gradient(red,blue))')) throw new Error('Progress-ring fallback is missing.');
 if (!sw.includes("if(e.request.method!='GET')return")) throw new Error('Service worker must ignore non-GET requests.');
 if (!sw.includes("'/icon-512.png'")) throw new Error('Service worker should cache the 512px app icon.');
+if (!html.includes("<script src='/data5.js'></script>") || !sw.includes("'/data5.js'")) throw new Error('Latest Slovenian course data must load and be precached.');
 const build = fs.readFileSync(path.join(root, 'scripts', 'build.js'), 'utf8');
 if (!build.includes("const TARGET = 'chrome55'")) throw new Error('Native app bundle must target older Android WebViews.');
 if (!build.includes("'lq-dist-v3'")) throw new Error('Built app service-worker cache must be versioned.');
