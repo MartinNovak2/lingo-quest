@@ -9,5 +9,5 @@ if ! command -v wasm-pack >/dev/null 2>&1; then
   cargo install wasm-pack --locked
 fi
 rustup target add wasm32-unknown-unknown
-wasm-pack build lingo-quest-app --release --target web --out-dir ../../dist
-cp index.html ../../dist/index.html
+wasm-pack build lingo-quest-app --release --target web --out-dir dist
+cp index.html dist/index.html
