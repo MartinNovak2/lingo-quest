@@ -1,0 +1,5 @@
+{
+  "buildCommand": "bash rust/build-web.sh",
+  "outputDirectory": "dist",
+  "framework": null
+}
