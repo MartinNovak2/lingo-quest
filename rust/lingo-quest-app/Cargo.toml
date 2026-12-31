@@ -10,7 +10,7 @@ path = "src/lib.rs"
 
 [dependencies]
 lingo-quest-core = { path = "../lingo-quest-core" }
-slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-femtovg"] }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-18", "backend-winit", "renderer-femtovg"] }
 
 [build-dependencies]
 slint-build = "1.19"
