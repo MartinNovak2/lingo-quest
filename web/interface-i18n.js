@@ -26,6 +26,7 @@ function enqueue(node,attr){
  const original=attr?node.getAttribute(attr):node.nodeValue;
  if(!original||!original.trim())return;
  const prev=done.get(node);
+ if(prev&&prev.attr===attr&&prev.lang===active&&prev.translated===original)return;
  if(prev&&prev.attr===attr&&prev.lang===active&&prev.original===original)return;
  if(!originals.has(node))originals.set(node,{text:original,attr});
  const source=originals.get(node).text;
@@ -40,7 +41,7 @@ function enqueue(node,attr){
 function apply(node,attr,source,value){
  if(!node||!node.isConnected)return;
  if(attr)node.setAttribute(attr,value);else node.nodeValue=value;
- done.set(node,{attr,lang:active,original:source});
+ done.set(node,{attr,lang:active,original:source,translated:value});
 }
 async function pump(){
  while(running<3&&queue.length){
