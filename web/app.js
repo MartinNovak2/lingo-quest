@@ -120,7 +120,7 @@ const themes=[
  {t:'Home and places',e:'🏠',d:'Talk about familiar places and objects',ids:[7,9,14,13]},
  {t:'Nature and the world',e:'🌍',d:'Describe the world around you',ids:[8,12,5,4]}
 ];
-c.push({t:'Everyday themes',e:'🧭',d:'New themed practice available in every language',ls:themes.map((x,i)=>({id:'topic'+(i+1),t:x.t,e:x.e,w:x.ids.map(n=>W[n]).filter(Boolean),k:'easy'})).concat([{id:'topic5',t:'Everyday themes · Mixed review',e:'🔀',w:W.slice(0,16),k:'recall'},{id:'topic6',t:'Everyday themes · Challenge',e:'🏅',w:W.slice(0,16),k:'master',chk:1}])});
+c.push({t:'Everyday themes',e:'🧭',d:'New themed practice available in every language',ls:themes.map((x,i)=>({id:'topic'+(i+1),t:x.t,e:x.e,w:x.ids,k:'easy'})).concat([{id:'topic5',t:'Everyday themes · Mixed review',e:'🔀',w:Array.from({length:16},(_,i)=>i),k:'recall'},{id:'topic6',t:'Everyday themes · Challenge',e:'🏅',w:Array.from({length:16},(_,i)=>i),k:'master',chk:1}])});
 return c}
 const flat=()=>fm(course(),s=>s.ls),LK=id=>flat().filter(l=>l.id==id)[0];
 const dn=()=>{S.done=S.done||{};return S.done[S.lang]=S.done[S.lang]||[]};
