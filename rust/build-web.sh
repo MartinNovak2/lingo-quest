@@ -21,6 +21,7 @@ command -v rustup >/dev/null 2>&1 || { echo "ERROR: rustup was not installed cor
 # Download the prebuilt wasm-pack release instead of running
 # 'cargo install wasm-pack' (which needlessly compiles a large toolchain).
 if ! command -v wasm-pack >/dev/null 2>&1; then
+  mkdir -p "$HOME/.cargo/bin"
   WASM_PACK_VERSION="v0.13.1"
   ARCHIVE="wasm-pack-${WASM_PACK_VERSION}-x86_64-unknown-linux-musl.tar.gz"
   TMP_DIR="$(mktemp -d)"
