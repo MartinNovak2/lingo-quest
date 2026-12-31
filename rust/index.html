@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5fbfa">
+  <title>Lingo Quest — Rust Preview</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#f5fbfa}
+    body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+    canvas{width:100%;height:100%;display:block}
+    #status{position:fixed;inset:auto 16px 16px;text-align:center;color:#526d6b;font:14px system-ui}
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="status">Loading Lingo Quest Rust preview…</div>
+  <script type="module">
+    import init from "./pkg/lingo_quest_app.js";
+    const status = document.getElementById("status");
+    try { await init(); status.remove(); }
+    catch (error) { status.textContent = "Rust preview could not start: " + error; console.error(error); }
+  </script>
+</body>
+</html>
