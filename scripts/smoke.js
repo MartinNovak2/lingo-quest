@@ -58,6 +58,8 @@ const s1 = boot({ lang: 'sl' }), s2 = boot({ lang: 'es' });
 ok(s1.d.querySelectorAll('.sech').length === 4+Math.ceil(JSON.parse(s1.ev('SL_WORDS.length'))/25) && s1.d.querySelectorAll('.node').length === JSON.parse(s1.ev("JSON.stringify(20+Array.from({length:Math.ceil(SL_WORDS.length/25)},(_,i)=>Math.ceil(Math.min(25,SL_WORDS.length-i*25)/5)).reduce((a,b)=>a+b,0))")), 'sl: 3 sections, 14 lessons');
 ok(s2.d.querySelectorAll('.sech').length === 6 && s2.d.querySelectorAll('.node').length === 31, 'es: 5 sections, 25 lessons');
 ok(s2.d.querySelectorAll('.node.lock').length === 30, 'es: only the first lesson is unlocked');
+const srsMerge=JSON.parse(boot().ev("JSON.stringify(mergeGuestState({srs:{es:{0:{interval:3,reps:2,due:300,last:200},1:{interval:1,reps:1,due:400,last:300}}}},{srs:{es:{0:{interval:1,reps:1,due:100,last:100},2:{interval:7,reps:3,due:900,last:400}}}}))"));
+ok(srsMerge.srs.es[0].interval===3&&srsMerge.srs.es[1].reps===1&&srsMerge.srs.es[2].interval===7,'guest recovery preserves and merges spaced-repetition schedules');
 const m = boot({ lang: 'es', done: { es: [0, 1, 2, 3, 4, 5] } });
 ok(m.ev("S.done.es.join()") === 'a1,a2,a3,a4,a5,d1', 'old progress migrates to lesson ids');
 // 4. hearts and game over (final boss has 2 hearts)
