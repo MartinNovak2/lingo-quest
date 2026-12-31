@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct Progress {
     #[serde(default = "default_learning_language")]
     pub lang: String,
@@ -14,13 +15,13 @@ pub struct Progress {
     pub xp: u64,
     #[serde(default)]
     pub streak: u32,
-    #[serde(default)]
+    #[serde(default, rename = "maxs")]
     pub max_streak: u32,
     #[serde(default)]
     pub gems: u64,
     #[serde(default)]
     pub done: Map<String, Value>,
-    #[serde(default)]
+    #[serde(default, rename = "miss")]
     pub missed: Map<String, Value>,
     #[serde(default)]
     pub srs: Map<String, Value>,
@@ -111,7 +112,7 @@ mod tests {
         let p = import_legacy_save(r#"{"lang":"ja","nativeLang":"sl","xp":120,"done":{"ja":["a1"]},"futureFeature":{"x":1}}"#).unwrap();
         assert_eq!(p.lang, "ja");
         assert_eq!(p.xp, 120);
-        assert_eq!(p.extra.get("nativeLang").unwrap(), "sl");
+        assert_eq!(p.native_lang, "sl");
         assert!(p.extra.contains_key("futureFeature"));
     }
 
