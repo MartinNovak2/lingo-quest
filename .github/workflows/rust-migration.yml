@@ -1,0 +1,17 @@
+name: Rust migration checks
+
+on:
+  push:
+    branches: [feat/rust-native-rewrite]
+  pull_request:
+    branches: [main]
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test progress migration and merge logic
+        run: cargo test --manifest-path rust/Cargo.toml -p lingo-quest-core
