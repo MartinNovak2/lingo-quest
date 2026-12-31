@@ -12,7 +12,7 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(cache))}catch(_){
 function eligible(n){if(!n||!n.parentElement||!n.nodeValue||!n.nodeValue.trim()||n.parentElement.closest(EXCLUDE))return false;const s=n.nodeValue.trim();return s.length>=2&&s.length<=220&&/[A-Za-z]/.test(s)&&!/^[-\d\s.,:;!?+/%€$£¥⭐🔥💎🎯🎉🦊👤🏠🌐📘]+$/.test(s)}
 function apply(node,attr,source,value,lang){if(!node||!node.isConnected||lang!==active)return;const key=attr||'text';let record=done.get(node);if(!record){record={};done.set(node,record)}record[key]={source,value,lang};if(attr)node.setAttribute(attr,value);else node.nodeValue=value;translatedCount++}
 function enqueue(node,attr,gen){
- if(!enabled||!node||!node.isConnected)return;
+ if(active==='en'||!enabled||!node||!node.isConnected)return;
  const source=attr?node.getAttribute(attr):node.nodeValue;if(!source||!source.trim()||!/[A-Za-z]/.test(source)||source.length>220)return;
  const key=attr||'text',record=done.get(node),old=record&&record[key];
  if(old&&old.lang===active&&(source===old.value||source===old.source))return;
@@ -47,8 +47,9 @@ function scan(root,gen){
  for(const el of els){if(count>=24)break;if(el.closest&&el.closest(EXCLUDE))continue;for(const attr of ['placeholder','aria-label','title']){const v=el.getAttribute&&el.getAttribute(attr);if(v&&/[A-Za-z]/.test(v)&&v.length<=120){enqueue(el,attr,gen);count++}}}
 }
 function scheduleScan(root){clearTimeout(scanTimer);generation++;queue=[];queued.clear();const gen=generation;scanTimer=setTimeout(()=>scan(root,gen),80)}
+function restoreRoot(root){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode())){const r=done.get(n),d=r&&r.text;if(d&&n.nodeValue===d.value)n.nodeValue=d.source}for(const el of root.querySelectorAll('*')){const r=done.get(el);if(r)for(const attr of ['placeholder','aria-label','title']){const d=r[attr];if(d&&el.getAttribute(attr)===d.value)el.setAttribute(attr,d.source)}}}
 function refresh(){
- const next=nativeLanguage();if(next!==active){active=next;document.documentElement.lang=active;generation++;queue=[];queued.clear()}
+ const next=nativeLanguage();if(next!==active){const root=document.getElementById('app');restoreRoot(root);active=next;document.documentElement.lang=active;generation++;queue=[];queued.clear()}
  const root=document.getElementById('app');if(root)scheduleScan(root);
 }
 function start(){
