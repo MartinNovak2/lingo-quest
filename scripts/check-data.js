@@ -7,7 +7,7 @@ for (const f of ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js']) {
 }
 const { L, W, SS } = vm.runInContext('({L, W, SS})', ctx);
 let bad = 0;
-const expectedLanguages = vm.runInContext('Object.keys(D).length', ctx);
+const expectedLanguages = vm.runInContext('Object.keys(D).length + Object.keys(D2).length + 1', ctx);
 if (Object.keys(L).length !== expectedLanguages) { console.error(`expected ${expectedLanguages} supported language entries from D, found ${Object.keys(L).length}`); bad++; }
 if (!L.en) { console.error('English (en) must be present as a supported language'); bad++; }
 const err = m => { console.error(m); bad++; };
