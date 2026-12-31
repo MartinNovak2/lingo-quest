@@ -1,6 +1,37 @@
 let DEV_MODE=['lingo-quest-liart.vercel.app','lingo-quest-martins-projects-2fc618fc.vercel.app','lingo-quest-git-dev-developer-sandbox-martins-projects-2fc618fc.vercel.app'].includes(location.hostname);const $=s=>document.querySelector(s),app=h=>{$('#app').innerHTML=(DEV_MODE?`<div style="margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#28213f;color:#f6d88c;font-weight:800;text-align:center;font-size:12px;letter-spacing:.08em">🧪 PESKOVNIK ZA RAZVIJALCE · SAMO PRESKUSNI PODATKI</div>`:'')+h};
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const fm=(a,f)=>a.reduce((r,x)=>r.concat(f(x)),[]);
+
+// Keep learners informed when connectivity changes without interrupting a lesson.
+(function installConnectionNotice(){
+  if(document.getElementById('lq-connection-notice'))return;
+  const notice=document.createElement('div');
+  notice.id='lq-connection-notice';
+  notice.setAttribute('role','status');
+  notice.setAttribute('aria-live','polite');
+  notice.style.cssText='display:none;position:fixed;z-index:9999;top:0;left:0;right:0;padding:9px 14px;text-align:center;font:700 13px system-ui;color:#fff;background:#9b3b32;box-shadow:0 2px 8px #0003';
+  document.body.appendChild(notice);
+  let hideTimer=null;
+  function update(){
+    clearTimeout(hideTimer);
+    if(!navigator.onLine){
+      notice.textContent='You are offline · Your local progress is still saved on this device.';
+      notice.style.display='block';
+      notice.style.background='#9b3b32';
+      return;
+    }
+    if(notice.dataset.wasOffline==='1'){
+      notice.textContent='Connection restored · You are back online.';
+      notice.style.display='block';
+      notice.style.background='#26734d';
+      hideTimer=setTimeout(()=>{notice.style.display='none';},2600);
+    }else notice.style.display='none';
+    notice.dataset.wasOffline='0';
+  }
+  addEventListener('offline',()=>{notice.dataset.wasOffline='1';update()});
+  addEventListener('online',update);
+  update();
+})();
 let norm;
 try{const a=new RegExp('\\p{M}','gu'),b=new RegExp('[^\\p{L}\\p{N}]','gu');norm=s=>s.normalize('NFD').replace(a,'').toLowerCase().replace(b,'')}
 catch(e){norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s.,!?;:'"\u2019\u00bf\u00a1\u3001\u3002\uff0c\uff01\uff1f\u2026-]/g,'')}
