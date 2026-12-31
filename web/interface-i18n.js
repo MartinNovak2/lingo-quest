@@ -23,6 +23,7 @@ function eligibleText(node){
  return true;
 }
 function enqueue(node,attr){
+ if(active==='en')return;
  const original=attr?node.getAttribute(attr):node.nodeValue;
  if(!original||!original.trim())return;
  const prev=done.get(node);
