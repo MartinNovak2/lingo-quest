@@ -152,7 +152,7 @@ function eventDates(){
 function events(){
  const d=eventDates(),claims=S.eventClaims||[];
  const list=[
-  {id:'daily-lesson-'+d.today,icon:'📘',title:'Daily learner',desc:'Complete at least one lesson today.',reward:5,done:S.last===d.today},
+  {id:'daily-lesson-'+d.today,icon:'📘',title:'Daily learner',desc:'Complete at least one learning activity today.',reward:5,done:S.last===d.today},
   {id:'weekly-days-'+d.weekId,icon:'🔥',title:'Weekly streak',desc:'Practice on 3 different days this week.',reward:20,done:d.weekDates.length>=3,progress:Math.min(d.weekDates.length,3)+'/3 days'},
   {id:'special-speed-10',icon:'⚡',title:'Speed champion',desc:'Reach a score of 10 or higher in Speed Round.',reward:15,done:(+S.best||0)>=10,progress:'Best: '+(+S.best||0)}
  ];
@@ -268,7 +268,7 @@ const qs=[];if(k=='recall'&&ws.length<=5)ws.forEach(w=>qs.push(mk(w,'type'),mk(w
 if(ws.length>=4)qs.push(mt(sh(ws).slice(0,4)));if(k=='master'&&ws.length>=8)qs.push(mt(sh(ws).slice(4,8)));
 return sh(qs)}
 const sentQs=(ids,chk)=>sh(fm(ids,si=>[sk(si,'build'),sk(si,SK[(si+(chk?1:0))%3])]));
-function build(l){if(l.k=='sent')return sentQs(l.s||sh(SS.map((_,i)=>i)).slice(0,l.n),l.chk);return wordQs(l.w?l.w.map(j=>W[j]):sh(WW()).slice(0,l.n||8),l.k)}
+function build(l){if(l.k=='sent')return sentQs(l.s||sh(SS.map((_,i)=>i)).slice(0,l.n),l.chk);const ws=l.w?l.w.map(j=>W[j]):sh(WW()).slice(0,l.n||8);const assessment=S.assessments&&S.assessments[S.lang];const mode=l.k=='easy'&&assessment&&assessment.level=='confident'?'recall':l.k;return wordQs(ws,mode)}
 const start=(li,qs,l)=>{Q={mode:'q',li,qs,i:0,h:l&&l.h||3,c:0,xp:0,ok:0,n:0,chk:l&&l.chk};ask()};
 function quest(id){const l=LK(id);start(id,build(l),l)}
 function review(){const m=S.miss[S.lang]||{},s=S.srs[S.lang]||{},now=Date.now(),due=Object.keys(s).filter(i=>s[i]&&Number(s[i].due||0)<=now).map(Number).filter(i=>W[i]);due.sort((a,b)=>(Number(s[a].due)||0)-(Number(s[b].due)||0)||(+m[b]||0)-(+m[a]||0));const weak=Object.keys(m).map(Number).filter(i=>W[i]).sort((a,b)=>(+m[b]||0)-(+m[a]||0));let ids=[...new Set(due.concat(weak))].slice(0,8),ws=ids.map(i=>W[i]);if(ws.length<4)ws=ws.concat(sh(WW().filter(w=>ws.indexOf(w)<0)).slice(0,4-ws.length));start(null,wordQs(ws,'recall'))}

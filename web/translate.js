@@ -56,7 +56,7 @@ async function translate(text,source,target){
  text=String(text||'').trim();
  if(!text)throw new Error('Enter text to translate.');
  if(!source||!target||source==='auto')throw new Error('Choose a source language.');
- if(source===target)throw new Error('Choose two different languages.');
+ if(source===target)throw new Error('Choose two different languages.');\n // Serbian Latin and Cyrillic are separate course entries but both free providers\n // normalize them to the same Serbian language code. Do not return a fake\n // same-language translation when a user selects between those scripts.\n if(libreCode(source)===libreCode(target))throw new Error('These languages use the same translation code. Translation between Serbian scripts is not supported by the free providers yet.');
  const key=[source,target,text].join('\u0000');
  if(cache.has(key))return cache.get(key);
  let firstError;
